@@ -1,0 +1,621 @@
+{
+  "vdem": {
+    "name": "V-Dem (v16)",
+    "file": "vdem_v16_europe_1900_2025.csv",
+    "country_column": "country_name",
+    "year_column": "year",
+    "default_country": "Sweden",
+    "source": "Coppedge et al. (2026), V-Dem Country-Year Dataset v16",
+    "source_url": "https://doi.org/10.23696/vdemds26",
+    "status": "V-Dem v16",
+    "note": "This subset contains 31 indicators for European countries and historical units from 1900 to 2025, including Cyprus, Georgia, and Türkiye. Coverage varies by country and indicator. Values are preserved from the source. The subset is licensed CC BY-SA 4.0.",
+    "indicators": {
+      "v2x_polyarchy": {
+        "name": "Electoral Democracy Index",
+        "description": "Free and fair elections, suffrage, freedom of expression and association, elected officials.",
+        "group": "High-level democracy indices",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_libdem": {
+        "name": "Liberal Democracy Index",
+        "description": "Electoral democracy plus rule of law, judicial and legislative constraints on the executive.",
+        "group": "High-level democracy indices",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_partipdem": {
+        "name": "Participatory Democracy Index",
+        "description": "Electoral democracy plus civil society participation, direct democracy, local and regional government.",
+        "group": "High-level democracy indices",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_delibdem": {
+        "name": "Deliberative Democracy Index",
+        "description": "Electoral democracy plus reasoned public justification and respect for counterarguments.",
+        "group": "High-level democracy indices",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_egaldem": {
+        "name": "Egalitarian Democracy Index",
+        "description": "Electoral democracy plus equal protection of rights and equal access to power and resources.",
+        "group": "High-level democracy indices",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_regime": {
+        "name": "Regimes of the World",
+        "description": "Closed autocracy (0), electoral autocracy (1), electoral democracy (2), liberal democracy (3).",
+        "group": "Regime classification",
+        "direction": "Ordered categories. The codes label regime types and are not evenly spaced scores.",
+        "categories": {
+          "0": "Closed autocracy",
+          "1": "Electoral autocracy",
+          "2": "Electoral democracy",
+          "3": "Liberal democracy"
+        }
+      },
+      "v2x_regime_amb": {
+        "name": "Regimes of the World with ambiguous categories",
+        "description": "Adds 'upper/lower bound' categories for cases near thresholds.",
+        "group": "Regime classification",
+        "direction": "Ordered categories. The codes label regime types and are not evenly spaced scores.",
+        "categories": {
+          "0": "Closed autocracy",
+          "1": "Closed autocracy (upper bound)",
+          "2": "Electoral autocracy (lower bound)",
+          "3": "Electoral autocracy",
+          "4": "Electoral autocracy (upper bound)",
+          "5": "Electoral democracy (lower bound)",
+          "6": "Electoral democracy",
+          "7": "Electoral democracy (upper bound)",
+          "8": "Liberal democracy (lower bound)",
+          "9": "Liberal democracy"
+        }
+      },
+      "v2x_liberal": {
+        "name": "Liberal Component Index",
+        "description": "Rule of law plus judicial and legislative constraints on the executive.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_jucon": {
+        "name": "Judicial Constraints on the Executive Index",
+        "description": "Executive respects the constitution and complies with courts; judicial independence.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2xlg_legcon": {
+        "name": "Legislative Constraints on the Executive Index",
+        "description": "Legislature questions, investigates and oversees the executive.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_rule": {
+        "name": "Rule of Law Index",
+        "description": "Laws transparent, independently and predictably enforced; impartial administration.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_freexp_altinf": {
+        "name": "Freedom of Expression and Alternative Sources of Information Index",
+        "description": "Media freedom, freedom of discussion, academic and cultural expression.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_frassoc_thick": {
+        "name": "Freedom of Association Index (thick)",
+        "description": "Parties and civil society organizations can form and operate freely.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2xel_frefair": {
+        "name": "Clean Elections Index",
+        "description": "Free and fair elections: no fraud, intimidation, or vote buying; autonomous election body.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_cspart": {
+        "name": "Civil Society Participation Index",
+        "description": "Civil society consulted and involved in policymaking.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = more democratic)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2xca_academ": {
+        "name": "Academic Freedom Index",
+        "description": "Freedom to research and teach, institutional autonomy, campus integrity.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = more free)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_gender": {
+        "name": "Women's Political Empowerment Index",
+        "description": "Women's civil liberties, civil society participation and political participation.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = more empowered)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_corr": {
+        "name": "Political Corruption Index",
+        "description": "Executive, legislative, judicial and public-sector corruption.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = MORE corrupt)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2x_neopat": {
+        "name": "Neopatrimonial Rule Index",
+        "description": "Clientelism, presidentialism and regime corruption.",
+        "group": "Components (mid-level indices)",
+        "direction": "0–1 (higher = MORE neopatrimonial)",
+        "scale": [
+          0,
+          1
+        ]
+      },
+      "v2mecenefm": {
+        "name": "Government censorship effort — media",
+        "description": "Does the government attempt to censor print or broadcast media?",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate less government censorship."
+      },
+      "v2meharjrn": {
+        "name": "Harassment of journalists",
+        "description": "Are journalists harassed by government or powerful actors?",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate less harassment."
+      },
+      "v2mebias": {
+        "name": "Media bias",
+        "description": "Is there media coverage of the opposition?",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate more impartial media coverage."
+      },
+      "v2csreprss": {
+        "name": "CSO repression",
+        "description": "Does the government attempt to repress civil society organizations?",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate less repression."
+      },
+      "v2cseeorgs": {
+        "name": "CSO entry and exit",
+        "description": "Does the government control the entry and exit of CSOs into public life?",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate fewer government restrictions on forming or dissolving organisations."
+      },
+      "v2juhcind": {
+        "name": "High court independence",
+        "description": "When the high court rules on important cases, does it reflect government wishes?",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate more judicial independence."
+      },
+      "v2juncind": {
+        "name": "Lower court independence",
+        "description": "Same question for lower courts.",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate more judicial independence."
+      },
+      "v2jucomp": {
+        "name": "Compliance with the judiciary",
+        "description": "Does the government comply with important court decisions it disagrees with?",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate greater government compliance with court decisions."
+      },
+      "v2exrescon": {
+        "name": "Executive respects constitution",
+        "description": "Do members of the executive respect the constitution?",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate greater respect for the constitution."
+      },
+      "v2elfrfair": {
+        "name": "Election free and fair",
+        "description": "Overall judgment of how free and fair the last national election was.",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate freer and fairer elections."
+      },
+      "v2elintim": {
+        "name": "Election government intimidation",
+        "description": "Was the opposition harassed or intimidated by the government during the election?",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate less government intimidation."
+      },
+      "v2cacamps": {
+        "name": "Political polarization",
+        "description": "Is society polarized into antagonistic political camps?",
+        "group": "Selected indicators",
+        "direction": "Model estimate. Higher values indicate more political polarization."
+      }
+    },
+    "codebook_url": "https://www.v-dem.net/documents/70/codebook_v16.pdf"
+  },
+  "eige": {
+    "country_column": "country",
+    "year_column": "year",
+    "default_country": "Sweden",
+    "name": "EIGE Gender Equality Index",
+    "file": "eige_gender_equality_2026.csv",
+    "source": "European Institute for Gender Equality (EIGE), Gender Statistics Database, 2026 Index",
+    "source_url": "https://eige.europa.eu/publications-resources/publications/gender-equality-index-datasets-2026",
+    "codebook_url": "https://eige.europa.eu/publications-resources/publications/gender-equality-index-methodological-report",
+    "status": "2026 Index edition",
+    "note": "Covers the 27 EU member states. The year is the Index edition; underlying observations can come from earlier reference years. The underlying measures reproduce the default published indicator table, including gap and ratio measures. Scores and raw measures have their own scales.",
+    "indicators": {
+      "INDEX": {
+        "name": "Gender Equality Index",
+        "description": "EIGE’s composite measure of gender equality across six domains.",
+        "group": "Overall score",
+        "direction": "0 to 100 points. Higher scores indicate greater gender equality.",
+        "scale": [
+          0,
+          100
+        ]
+      },
+      "WORK": {
+        "name": "Work score",
+        "description": "EIGE’s gender equality score for the work domain.",
+        "group": "Domain scores",
+        "direction": "0 to 100 points. Higher scores indicate greater gender equality.",
+        "scale": [
+          0,
+          100
+        ]
+      },
+      "MONEY": {
+        "name": "Money score",
+        "description": "EIGE’s gender equality score for the money domain.",
+        "group": "Domain scores",
+        "direction": "0 to 100 points. Higher scores indicate greater gender equality.",
+        "scale": [
+          0,
+          100
+        ]
+      },
+      "KNOWLEDGE": {
+        "name": "Knowledge score",
+        "description": "EIGE’s gender equality score for the knowledge domain.",
+        "group": "Domain scores",
+        "direction": "0 to 100 points. Higher scores indicate greater gender equality.",
+        "scale": [
+          0,
+          100
+        ]
+      },
+      "TIME": {
+        "name": "Time score",
+        "description": "EIGE’s gender equality score for the time domain.",
+        "group": "Domain scores",
+        "direction": "0 to 100 points. Higher scores indicate greater gender equality.",
+        "scale": [
+          0,
+          100
+        ]
+      },
+      "POWER": {
+        "name": "Power score",
+        "description": "EIGE’s gender equality score for the power domain.",
+        "group": "Domain scores",
+        "direction": "0 to 100 points. Higher scores indicate greater gender equality.",
+        "scale": [
+          0,
+          100
+        ]
+      },
+      "HEALTH": {
+        "name": "Health score",
+        "description": "EIGE’s gender equality score for the health domain.",
+        "group": "Domain scores",
+        "direction": "0 to 100 points. Higher scores indicate greater gender equality.",
+        "scale": [
+          0,
+          100
+        ]
+      },
+      "work_part_fter": {
+        "name": "Full-time equivalent employment rate",
+        "description": "Employment adjusted for working hours, ages 15–89.",
+        "group": "Work indicators",
+        "direction": "Percent"
+      },
+      "work_part_dwl": {
+        "name": "Duration of working life",
+        "description": "Expected years in the labour force, starting at age 15.",
+        "group": "Work indicators",
+        "direction": "Years"
+      },
+      "work_segqual_ict": {
+        "name": "ICT specialists",
+        "description": "Representation in information and communication technology occupations, ages 15–74.",
+        "group": "Work indicators",
+        "direction": "Percent"
+      },
+      "work_segqual_mgr": {
+        "name": "Managers",
+        "description": "Representation in management occupations, ages 15–74.",
+        "group": "Work indicators",
+        "direction": "Percent"
+      },
+      "work_segqual_low": {
+        "name": "Low-paid workers",
+        "description": "Representation among low-paid workers aged 16 and over.",
+        "group": "Work indicators",
+        "direction": "Percent"
+      },
+      "money_fin_earn": {
+        "name": "Median earnings",
+        "description": "Median earnings for employed people aged 18–64, adjusted for cross-country price differences.",
+        "group": "Money indicators",
+        "direction": "Purchasing power standards (PPS)"
+      },
+      "money_fin_peng": {
+        "name": "Gender pension gap",
+        "description": "Percentage difference in pension income between women and men aged 65 and over.",
+        "group": "Money indicators",
+        "direction": "Percent gap"
+      },
+      "money_sit_prtn": {
+        "name": "Partner earnings ratio",
+        "description": "EIGE’s median measure of individual earnings relative to a partner’s earnings, ages 18–64.",
+        "group": "Money indicators",
+        "direction": "Percent ratio"
+      },
+      "money_sit_inwk": {
+        "name": "In-work poverty in single-adult households",
+        "description": "In-work poverty among employed adults in single-person or single-parent households, ages 16 and over.",
+        "group": "Money indicators",
+        "direction": "Percent"
+      },
+      "know_attainpart_tert": {
+        "name": "Tertiary graduates",
+        "description": "Tertiary education attainment among people aged 30–34.",
+        "group": "Knowledge indicators",
+        "direction": "Percent"
+      },
+      "know_attainpart_ivet": {
+        "name": "Initial vocational education graduates",
+        "description": "Attainment of initial vocational education and training among people aged 25–34.",
+        "group": "Knowledge indicators",
+        "direction": "Percent"
+      },
+      "know_segre_ehw": {
+        "name": "Graduates in education, health, welfare, humanities and arts",
+        "description": "Representation among tertiary graduates in education, health, welfare, humanities and arts.",
+        "group": "Knowledge indicators",
+        "direction": "Percent"
+      },
+      "know_segre_stem": {
+        "name": "Graduates in STEM",
+        "description": "Representation among tertiary graduates in science, technology, engineering and mathematics.",
+        "group": "Knowledge indicators",
+        "direction": "Percent"
+      },
+      "time_care_child": {
+        "name": "Intensive informal childcare",
+        "description": "Unpaid care for children aged 0–11 for more than 35 hours a week, among adults aged 16–74.",
+        "group": "Time indicators",
+        "direction": "Percent"
+      },
+      "time_care_ltc": {
+        "name": "Intensive informal long-term care",
+        "description": "Unpaid long-term care for more than 20 hours a week, among adults aged 45–64.",
+        "group": "Time indicators",
+        "direction": "Percent"
+      },
+      "time_care_hhch": {
+        "name": "Household chores",
+        "description": "Participation in household chores among adults aged 45–64.",
+        "group": "Time indicators",
+        "direction": "Percent"
+      },
+      "time_social_leisure": {
+        "name": "Weekly leisure time",
+        "description": "Time spent on leisure activities per week, among people aged 16–74.",
+        "group": "Time indicators",
+        "direction": "Hours per week"
+      },
+      "time_social_volunt": {
+        "name": "Weekly volunteering or civic activity",
+        "description": "Participation in voluntary, charitable or political activities at least weekly, ages 16–74.",
+        "group": "Time indicators",
+        "direction": "Percent"
+      },
+      "pwr_pol_min": {
+        "name": "Ministers",
+        "description": "Representation among government ministers.",
+        "group": "Power indicators",
+        "direction": "Percent"
+      },
+      "pwr_pol_parl": {
+        "name": "Members of parliament",
+        "description": "Representation among members of parliament.",
+        "group": "Power indicators",
+        "direction": "Percent"
+      },
+      "pwr_pol_reg": {
+        "name": "Regional assembly members",
+        "description": "Representation among members of regional assemblies.",
+        "group": "Power indicators",
+        "direction": "Percent"
+      },
+      "pwr_econ_board": {
+        "name": "Board members of large listed companies",
+        "description": "Representation on boards of the largest publicly listed companies.",
+        "group": "Power indicators",
+        "direction": "Percent"
+      },
+      "pwr_soc_sport": {
+        "name": "Decision-makers in Olympic sports organisations",
+        "description": "Representation in the top decision-making bodies of national Olympic sports organisations.",
+        "group": "Power indicators",
+        "direction": "Percent"
+      },
+      "health_status_stat": {
+        "name": "Good or very good self-reported health",
+        "description": "People aged 16 and over who report good or very good health.",
+        "group": "Health indicators",
+        "direction": "Percent"
+      },
+      "health_status_lifexp": {
+        "name": "Healthy share of remaining life at 65",
+        "description": "Healthy life years as a share of remaining life expectancy at age 65.",
+        "group": "Health indicators",
+        "direction": "Percent"
+      },
+      "health_behav_risk": {
+        "name": "Avoidance of smoking and harmful drinking",
+        "description": "People aged 16 and over who avoid both smoking and harmful alcohol consumption.",
+        "group": "Health indicators",
+        "direction": "Percent"
+      },
+      "health_behav_behav": {
+        "name": "Physical activity or fruit and vegetable consumption",
+        "description": "People aged 16 and over who exercise or consume fruit and vegetables, using EIGE's combined indicator.",
+        "group": "Health indicators",
+        "direction": "Percent"
+      }
+    }
+  },
+  "undp_hdi": {
+    "country_column": "country",
+    "year_column": "year",
+    "default_country": "Sweden",
+    "name": "UNDP Human Development Index",
+    "file": "undp_hdi_europe_1990_2025.csv",
+    "source": "United Nations Development Programme (UNDP), Human Development Report 2026, Statistical Annex Table 2",
+    "source_url": "https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Statistical_Annex_HDI_Trends_Table.pdf",
+    "status": "HDR 2026 series",
+    "note": "The published table provides selected observation years from 1990 to 2025. This subset covers 45 European countries and includes Cyprus, Georgia, and Türkiye. Values are preserved from Table 2. CC BY 3.0 IGO.",
+    "indicators": {
+      "hdi": {
+        "name": "Human Development Index",
+        "description": "A composite measure of life expectancy, education, and standard of living.",
+        "group": "Human development",
+        "direction": "0 to 1. Higher values indicate higher measured human development.",
+        "scale": [
+          0,
+          1
+        ]
+      }
+    }
+  },
+  "eurostat_labour": {
+    "country_column": "country",
+    "year_column": "year",
+    "default_country": "Sweden",
+    "name": "Eurostat Employment and Unemployment",
+    "file": "eurostat_labour_market_2025.csv",
+    "source": "Eurostat, Key figures on Europe, 2026 edition, employment and unemployment rates",
+    "source_url": "https://ec.europa.eu/eurostat/documents/15216629/23964567/KS-01-26-035-EN-N.pdf/f922271a-da8c-3d8e-30a0-daa5843b6a75?t=1786446379795",
+    "status": "2025 labour market",
+    "note": "Country comparisons for the 27 EU member states, Norway and Switzerland. Employment and unemployment rates use different populations and age ranges.",
+    "indicators": {
+      "employment_rate": {
+        "name": "Employment rate",
+        "description": "Share of the population aged 20–64 who were employed.",
+        "group": "Labour market",
+        "direction": "Percent of the population aged 20–64.",
+        "scale": [
+          0,
+          100
+        ]
+      },
+      "unemployment_rate": {
+        "name": "Unemployment rate",
+        "description": "Share of the labour force aged 15–74 who were unemployed.",
+        "group": "Labour market",
+        "direction": "Percent of the labour force aged 15–74.",
+        "scale": [
+          0,
+          100
+        ]
+      }
+    }
+  },
+  "ess": {
+    "name": "European Social Survey (ESS)",
+    "file": "european_social_survey_trends.csv",
+    "country_column": "country",
+    "year_column": "year",
+    "default_country": "Sweden",
+    "source": "Practice dataset based on European Social Survey themes",
+    "source_url": "https://www.europeansocialsurvey.org/",
+    "status": "Practice data",
+    "note": "These example scores are teaching values for selected countries and years. Use the original ESS data for research or citation.",
+    "dictionary_file": "ess_workbook_dictionary.csv",
+    "dictionary_note": "This reference lists the questions, modules and fields from the ESS workbook. The charts above show four practice measures. The round column reflects the workbook's notes.",
+    "indicators": {
+      "social_trust_score": {
+        "name": "Social trust",
+        "description": "Higher scores represent greater trust in other people in this practice dataset."
+      },
+      "political_trust_parliament": {
+        "name": "Trust in parliament",
+        "description": "Higher scores represent more trust in the country's parliament in this practice dataset."
+      },
+      "satisfaction_with_democracy": {
+        "name": "Satisfaction with democracy",
+        "description": "Higher scores represent greater satisfaction with how democracy works in the country."
+      },
+      "immigrant_acceptance_index": {
+        "name": "Acceptance of immigrants",
+        "description": "Higher scores represent greater acceptance of immigrants in this practice dataset."
+      }
+    }
+  }
+}
