@@ -52,7 +52,7 @@ class Dataset:
     dictionary_note: str = ""
 
 
-COLORS = ("#164fbd", "#a63c18")
+COLORS = ("#355070", "#a44200")
 SERIES_SYMBOLS = ("circle", "diamond")
 SERIES_DASHES = ("solid", "dash")
 SERIES_PATTERNS = ("", "/")
@@ -278,7 +278,7 @@ def build_chart(rows, countries, years, indicator, trend):
     if scale and not trend:
         scale = [min(0, scale[0]), max(0, scale[1])]
     fig.update_yaxes(
-        gridcolor="#dbdfe6", zerolinecolor="#dbdfe6", automargin=True,
+        gridcolor="#eee3db", zerolinecolor="#eee3db", automargin=True,
         fixedrange=True, range=scale, rangemode=None if trend else "tozero",
     )
     if indicator.categories:
@@ -292,7 +292,7 @@ def build_chart(rows, countries, years, indicator, trend):
         template="plotly_white", height=420 if indicator.categories else 370,
         margin={"l": 44, "r": 27, "b": 48, "t": 8},
         paper_bgcolor="#ffffff", plot_bgcolor="#ffffff",
-        font={"family": "Manrope, system-ui, sans-serif", "size": 13, "color": "#22314a"},
+        font={"family": "Manrope, system-ui, sans-serif", "size": 13, "color": "#292a2d"},
         showlegend=trend and len(countries) > 1,
         legend={"orientation": "h", "y": -0.17},
     )
@@ -343,7 +343,7 @@ def build_comparison_chart(data, field, view, second=None, fit=None):
         if fit:
             figure.add_scatter(
                 x=fit.x_range, y=fit.fitted, name="Linear fit", mode="lines", hoverinfo="skip",
-                line={"color": "#212b3b", "width": 3, "dash": "dash"},
+                line={"color": "#6d597a", "width": 3, "dash": "dash"},
             )
         figure.update_xaxes(title=second.name)
         figure.update_yaxes(title=field.name)
@@ -351,7 +351,8 @@ def build_comparison_chart(data, field, view, second=None, fit=None):
         grid = data.pivot(index="country", columns="year", values="value")
         figure.add_heatmap(
             x=grid.columns.tolist(), y=grid.index.tolist(), z=grid.to_numpy(),
-            colorscale=[[0, "#accaf0"], [0.5, "#5489c4"], [1, "#103b6a"]], colorbar={"title": field.name},
+            colorscale=[[0, "#eaac8b"], [0.45, "#e56b6f"], [0.72, "#b56576"], [1, "#6d597a"]],
+            colorbar={"title": field.name},
             hoverongaps=False, hovertemplate="%{y}<br>%{x}: %{z}<extra></extra>",
         )
         figure.update_xaxes(title="Year", tickformat="d")
@@ -372,6 +373,7 @@ def build_comparison_chart(data, field, view, second=None, fit=None):
         template="plotly_white", height=min(760, 130 + 16 * data["country"].nunique()) if view == "heatmap" else 360,
         margin={"l": 44, "r": 27, "b": 54, "t": 10},
         paper_bgcolor="#ffffff", plot_bgcolor="#ffffff", showlegend=fit is not None,
+        font={"family": "Manrope, system-ui, sans-serif", "size": 13, "color": "#292a2d"},
         legend={"orientation": "h", "y": 1.02, "yanchor": "bottom"},
     )
     figure.update_xaxes(automargin=True)
@@ -627,11 +629,15 @@ def explorer_server(input, catalog, map_selection):
         return ui.TagList(
             ui.div(
                 export_controls("Download chart (PNG)", "download_chart_values"),
-                ui.HTML(fig.to_html(
-                    include_plotlyjs=False, full_html=False,
-                    config={"displayModeBar": False, "responsive": True, "scrollZoom": False},
-                    post_script=image_script,
-                )),
+                ui.div(
+                    ui.HTML(fig.to_html(
+                        include_plotlyjs=False, full_html=False,
+                        config={"displayModeBar": False, "responsive": True, "scrollZoom": False},
+                        post_script=image_script,
+                    )),
+                    role="group",
+                    aria_label=f"{export_title}. Exact values are available under See the chart values.",
+                ),
                 regression_context,
                 ui.p(f"Source: {source}", class_="lab-caption"),
                 class_="lab-chart-export",
@@ -745,7 +751,7 @@ def explorer_server(input, catalog, map_selection):
                             for country, year, score, *extra in data.itertuples(index=False, name=None)
                         )),
                     ),
-                    class_="lab-values", tabindex="0",
+                    class_="lab-values", tabindex="0", role="region", aria_label="Chart values table",
                 ) if not data.empty else ui.p("No rows in this selection."),
             ),
         )

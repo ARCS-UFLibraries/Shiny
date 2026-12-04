@@ -43,10 +43,11 @@ COUNTRY_MARKERS = {
     "Monaco": (43.74, 7.42), "San Marino": (43.94, 12.46),
     "Vatican City": (41.90, 12.45),
 }
-NO_DATA = "#dfe5ee"
-MAP_BLUE = "#124bb6"
+NO_DATA = "#b7b7a4"
+MAP_MARKER = "#355070"
+MAP_BACKGROUND = "#fffaf6"
 CATEGORY_COLORS = (
-    "#164fbd", "#a63c18", "#267166", "#6e4191", "#80590b",
+    "#355070", "#a44200", "#6b705c", "#6d597a", "#b56576",
 )
 CATEGORY_SYMBOLS = (
     "circle", "square", "diamond", "triangle-up", "triangle-down",
@@ -127,7 +128,7 @@ def map_figure(values, field, scale):
                     **common, mode="markers", name=escape(label) if label else None, showlegend=label is not None,
                     lat=[locations[c][0] for c in selected], lon=[locations[c][1] for c in selected],
                     marker=dict(
-                        color=MAP_BLUE if continuous else colors,
+                        color=MAP_MARKER if continuous else colors,
                         size=18, symbol=symbol, line=dict(color="#ffffff", width=2),
                     ),
                 )
@@ -150,19 +151,19 @@ def map_figure(values, field, scale):
                 padding = max(abs(low) * 0.05, 0.001)
                 low, high = low - padding, high + padding
             figure.update_layout(coloraxis={
-                "colorscale": [[0, "#e2eeff"], [0.5, "#79a7ea"], [1, "#124bb6"]],
+                "colorscale": [[0, "#ffe8d6"], [0.45, "#e56b6f"], [0.72, "#b56576"], [1, "#6d597a"]],
                 "cmin": low, "cmax": high,
                 "colorbar": {"thickness": 12, "orientation": "h", "len": 0.55, "y": 0, "yanchor": "top"},
             })
     figure.update_geos(
         scope="europe", resolution=50, projection_type="natural earth",
-        bgcolor="#f3f7fd", showland=True, landcolor=NO_DATA,
+        bgcolor=MAP_BACKGROUND, showland=True, landcolor=NO_DATA,
         showcountries=True, countrycolor="#ffffff",
     )
     figure.update_layout(
         autosize=True, margin={"l": 0, "r": 0, "t": 0, "b": 36},
         dragmode="pan",
-        paper_bgcolor="#f3f7fd", font={"family": "Manrope, system-ui, sans-serif", "color": "#22314a"},
+        paper_bgcolor=MAP_BACKGROUND, font={"family": "Manrope, system-ui, sans-serif", "color": "#292a2d"},
         legend={"orientation": "h", "y": 0, "yanchor": "top", "itemclick": False, "itemdoubleclick": False},
     )
     return figure
@@ -286,6 +287,16 @@ def map_server(input, catalog, map_selection, map_preset):
                     {image_script}
                     for (const control of plot.querySelectorAll(".modebar-btn[data-title]")) {{
                         control.setAttribute("aria-label", control.dataset.title);
+                        if (control.tagName !== "BUTTON") {{
+                            control.tabIndex = 0;
+                            control.setAttribute("role", "button");
+                            control.addEventListener("keydown", event => {{
+                                if (event.key === "Enter" || event.key === " ") {{
+                                    event.preventDefault();
+                                    control.click();
+                                }}
+                            }});
+                        }}
                     }}
                     plot.on("plotly_click", event => {{
                         const country = event.points[0]?.customdata;
@@ -308,7 +319,7 @@ def map_server(input, catalog, map_selection, map_preset):
             ui.p(
                 "Marker shapes identify categories. No data is shown for countries without a marker."
                 if field.categories else
-                "Darker shading indicates a higher value. No data is shown for countries without a blue dot.",
+                "Darker shading indicates a higher value. No data is shown for countries without a dot.",
                 class_="lab-caption",
             ),
             ui.p(field.reading_scale(), class_="lab-caption") if field.direction and not field.categories else None,
@@ -360,7 +371,10 @@ def map_server(input, catalog, map_selection, map_preset):
             ui.h2(f"Country values · {year}", id="map-values-title"),
             ui.div(
                 ui.tags.table(
-                    ui.tags.thead(ui.tags.tr(ui.tags.th("Country", scope="col"), ui.tags.th("Value", scope="col", title=field.name))),
+                    ui.tags.thead(ui.tags.tr(
+                        ui.tags.th("Country", scope="col"),
+                        ui.tags.th("Value", scope="col", aria_label=f"Value for {field.name}"),
+                    )),
                     ui.tags.tbody(*entries),
                 ),
                 class_="lab-values", tabindex="0", role="region", aria_labelledby="map-values-title",
