@@ -1,5 +1,6 @@
 import json
 from html import escape
+from math import cos, radians
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -24,25 +25,33 @@ COUNTRY_CODES = {
 
 # Representative points placed inside the present-day country outlines.
 COUNTRY_MARKERS = {
-    "Albania": (41.15, 20.02), "Austria": (47.57, 14.12), "Belarus": (53.71, 27.95),
+    "Albania": (41.15, 20.02), "Austria": (47.60, 13.80), "Belarus": (53.70, 28.50),
     "Belgium": (50.64, 4.67), "Bosnia and Herzegovina": (44.14, 17.77), "Bulgaria": (42.73, 25.48),
-    "Croatia": (45.20, 16.42), "Cyprus": (35.09, 33.21), "Czechia": (49.82, 15.47),
+    "Croatia": (45.20, 16.42), "Cyprus": (35.09, 33.21), "Czechia": (49.80, 15.30),
     "Denmark": (56.19, 9.42), "Estonia": (58.67, 25.55), "Finland": (63.18, 26.17),
-    "France": (46.61, 2.54), "Georgia": (42.15, 43.65), "Germany": (51.17, 10.45),
-    "Greece": (39.06, 22.23), "Hungary": (47.14, 19.49), "Iceland": (64.93, -18.58),
+    "France": (46.61, 2.54), "Georgia": (42.15, 43.65), "Germany": (51.20, 10.60),
+    "Greece": (39.06, 22.23), "Hungary": (47.00, 19.60), "Iceland": (64.93, -18.58),
     "Ireland": (53.41, -8.16), "Italy": (42.65, 12.70), "Latvia": (56.88, 24.63),
     "Lithuania": (55.19, 23.91), "Luxembourg": (49.76, 6.12), "Moldova": (47.19, 28.48),
     "Montenegro": (42.75, 19.28), "Netherlands": (52.13, 5.36), "North Macedonia": (41.60, 21.72),
-    "Norway": (62.03, 9.39), "Poland": (52.06, 19.48), "Portugal": (39.56, -8.06),
-    "Romania": (45.94, 24.93), "Russia": (55.75, 37.62), "Serbia": (44.03, 20.81),
-    "Slovakia": (48.73, 19.35), "Slovenia": (46.15, 14.99), "Spain": (40.42, -3.70),
-    "Sweden": (62.03, 15.52), "Switzerland": (46.80, 8.22), "Türkiye": (39.08, 32.82),
+    "Norway": (60.80, 8.50), "Poland": (52.06, 19.48), "Portugal": (39.40, -8.20),
+    "Romania": (45.94, 24.93), "Russia": (57.50, 38.50), "Serbia": (44.00, 20.90),
+    "Slovakia": (48.73, 19.35), "Slovenia": (46.15, 14.99), "Spain": (40.20, -3.50),
+    "Sweden": (62.50, 16.20), "Switzerland": (46.80, 8.22), "Türkiye": (39.08, 34.50),
     "Ukraine": (48.65, 31.17), "United Kingdom": (54.12, -2.39),
     "Andorra": (42.51, 1.52), "Kosovo": (42.66, 21.16),
     "Liechtenstein": (47.14, 9.52), "Malta": (35.90, 14.51),
     "Monaco": (43.74, 7.42), "San Marino": (43.94, 12.46),
     "Vatican City": (41.90, 12.45),
 }
+LABEL_PRIORITY = (
+    "Spain", "Sweden", "Norway", "Finland", "Iceland", "United Kingdom", "Ireland",
+    "France", "Germany", "Poland", "Italy", "Ukraine", "Russia", "Türkiye",
+    "Romania", "Greece", "Belarus", "Bulgaria", "Hungary", "Austria", "Czechia",
+    "Portugal", "Netherlands", "Belgium", "Switzerland", "Denmark", "Serbia",
+    "Croatia", "Slovakia", "Estonia", "Latvia", "Lithuania", "Cyprus", "Georgia",
+    "Moldova", "Albania", "Montenegro", "Bosnia and Herzegovina", "North Macedonia", "Slovenia",
+)
 NO_DATA = "#b7b7a4"
 MAP_MARKER = "#355070"
 MAP_BACKGROUND = "#fffaf6"
@@ -103,8 +112,11 @@ def map_figure(values, field, scale):
             text += f"<br>{escape(field.direction)}"
         return text
 
+    point_only_markers = {c: pt for c, pt in COUNTRY_MARKERS.items() if c not in COUNTRY_CODES}
+
     def add_layer(countries, colors, continuous=False, label=None, symbol="circle"):
-        for locations, draw in ((COUNTRY_CODES, "area"), (COUNTRY_MARKERS, "point")):
+        point_targets = point_only_markers if continuous else COUNTRY_MARKERS
+        for locations, draw in ((COUNTRY_CODES, "area"), (point_targets, "point")):
             if draw == "point" and colors == NO_DATA:
                 continue
             selected = [country for country in countries if country in locations]
@@ -129,7 +141,7 @@ def map_figure(values, field, scale):
                     lat=[locations[c][0] for c in selected], lon=[locations[c][1] for c in selected],
                     marker=dict(
                         color=MAP_MARKER if continuous else colors,
-                        size=18, symbol=symbol, line=dict(color="#ffffff", width=2),
+                        size=12 if not continuous else 14, symbol=symbol, line=dict(color="#ffffff", width=1.5),
                     ),
                 )
 
@@ -155,13 +167,56 @@ def map_figure(values, field, scale):
                 "cmin": low, "cmax": high,
                 "colorbar": {"thickness": 12, "orientation": "h", "len": 0.55, "y": 0, "yanchor": "top"},
             })
+    if observed:
+        ordered = [
+            *[c for c in LABEL_PRIORITY if c in observed and c in COUNTRY_CODES],
+            *[c for c in observed if c not in LABEL_PRIORITY and c in COUNTRY_CODES],
+        ]
+        placed = []
+        dark_lats, dark_lons, dark_texts = [], [], []
+        light_lats, light_lons, light_texts = [], [], []
+        low_v, high_v = scale if not field.categories else (0, 1)
+        span_v = (high_v - low_v) or 1.0
+        for country in ordered:
+            lat, lon = COUNTRY_MARKERS[country]
+            if not all(
+                (((lon - olon) * cos(radians((lat + olat) / 2))) / 2.4) ** 2 + ((lat - olat) / 1.35) ** 2 >= 1.0
+                for olat, olon in placed
+            ):
+                continue
+            placed.append((lat, lon))
+            val = values[country]
+            label_text = escape(country) if field.categories else f"{escape(country)}<br>{escape(field.display_value(val))}"
+            use_light = (not field.categories) and ((float(val) - low_v) / span_v >= 0.55)
+            if use_light:
+                light_lats.append(lat)
+                light_lons.append(lon)
+                light_texts.append(label_text)
+            else:
+                dark_lats.append(lat)
+                dark_lons.append(lon)
+                dark_texts.append(label_text)
+        pos = "top center" if field.categories else "middle center"
+        for lats, lons, texts, font_color in (
+            (dark_lats, dark_lons, dark_texts, "#1f2430"),
+            (light_lats, light_lons, light_texts, "#ffffff"),
+        ):
+            if texts:
+                figure.add_scattergeo(
+                    lat=lats, lon=lons, text=texts, textposition=pos,
+                    mode="text", showlegend=False, hoverinfo="skip",
+                    textfont={"size": 9, "color": font_color, "family": "Manrope, system-ui, sans-serif"},
+                )
     figure.update_geos(
-        scope="europe", resolution=50, projection_type="natural earth",
+        scope="world", resolution=50, projection_type="conic equal area",
+        projection_rotation={"lon": 14}, projection_parallels=[43, 62],
+        center={"lat": 52, "lon": 14},
+        lataxis_range=[34, 71.5], lonaxis_range=[-25, 47],
         bgcolor=MAP_BACKGROUND, showland=True, landcolor=NO_DATA,
         showcountries=True, countrycolor="#ffffff",
     )
     figure.update_layout(
-        autosize=True, margin={"l": 0, "r": 0, "t": 0, "b": 36},
+        autosize=True, margin={"l": 0, "r": 0, "t": 0, "b": 28},
         dragmode="pan",
         paper_bgcolor=MAP_BACKGROUND, font={"family": "Manrope, system-ui, sans-serif", "color": "#292a2d"},
         legend={"orientation": "h", "y": 0, "yanchor": "top", "itemclick": False, "itemdoubleclick": False},
@@ -264,7 +319,7 @@ def map_server(input, catalog, map_selection, map_preset):
         context = json.dumps({"dataset": input.map_dataset(), "indicator": code, "year": year}).replace("<", "\\u003c")
         payload = figure.to_json().replace("<", "\\u003c")
         image_script = image_export_script(
-            title, source, "data-visualisation-lab-map", minimum_height=780, plot_id="europe-country-plot",
+            title, f"Source: {source}", "data-visualisation-lab-map", minimum_height=860, plot_id="europe-country-plot",
             controls_id="map-downloads",
         )
         script = f"""
@@ -317,13 +372,13 @@ def map_server(input, catalog, map_selection, map_preset):
             ),
             ui.tags.script(ui.HTML(script)),
             ui.p(
-                "Marker shapes identify categories. No data is shown for countries without a marker."
+                "Marker shapes identify categories. Countries shown in grey have no data."
                 if field.categories else
-                "Darker shading indicates a higher value. No data is shown for countries without a dot.",
+                "Darker shading indicates a higher value. Countries shown in grey have no data.",
                 class_="lab-caption",
             ),
             ui.p(field.reading_scale(), class_="lab-caption") if field.direction and not field.categories else None,
-            ui.p("Scroll or use the map controls to zoom. Drag to pan. Select a country marker or its name in the table to open its chart.", class_="lab-caption"),
+            ui.p("Scroll or use the map controls to zoom. Drag to pan. Select a country on the map or in the table to open its chart.", class_="lab-caption"),
             ui.p("The map uses present-day boundaries. Historical units appear in the table when data is available.",
                  class_="lab-caption"),
             class_="lab-chart-export",
@@ -393,7 +448,7 @@ def map_server(input, catalog, map_selection, map_preset):
         country = selected.get("country")
         if country not in dataset().countries or pd.isna(map_values_for_year().get(country)):
             return
-        destination = {"country": country, "indicator": code, "compare_country": ""}
+        destination = {"country": country, "indicator": code, "compare_country": ()}
         map_selection.set((key, destination))
         ui.update_select("dataset", selected=key)
         ui.update_select("view", selected="trend")

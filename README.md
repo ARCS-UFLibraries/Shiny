@@ -9,9 +9,9 @@ pinned: false
 
 # Data Visualisation Lab
 
-Explore how indicators change across European countries. The lab opens with Sweden's electoral democracy trend. Switch among the V-Dem, ESS, EIGE, UNDP, and Eurostat datasets, choose an indicator, and optionally add a second country. The year slider stays visible, including in datasets with a single comparison year. Open **Data dictionary** to search definitions by indicator name, code, or keyword, or download the dictionary as a CSV.
+Explore how indicators change across European countries. The lab opens with Sweden's electoral democracy trend. Switch among the V-Dem, ESS, EIGE, UNDP, and Eurostat datasets, choose an indicator, and optionally compare up to five countries together. The year slider stays visible, including in datasets with a single comparison year. Open **Data dictionary** to search definitions by indicator name, code, or keyword, or download the dictionary as a CSV.
 
-Open **Guided activity** in Chart Explorer to investigate electoral democracy in Poland and Hungary from 2010 to 2024. The activity loads the selected chart and the 2024 Europe Map inside the lab. Use **Download chart (PNG)** for an image with its source citation and **Download values (CSV)** for readings, indicator names, and dataset provenance.
+Open **Guided activity** in Chart Explorer to investigate liberal democracy in Poland and Hungary from 1989 to 2025. The activity loads the selected chart and the 2025 Europe Map inside the lab. Use **Download chart (PNG)** for an image with its source citation and **Download values (CSV)** for readings, indicator names, and dataset provenance.
 
 ## Run locally
 

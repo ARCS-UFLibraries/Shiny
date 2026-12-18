@@ -26,7 +26,7 @@ body {
 }
 
 .lab-page {
-  max-width: 1520px;
+  max-width: 1620px;
   margin-inline: auto;
   padding: 0 var(--lab-gutter) 32px;
 }
@@ -248,12 +248,12 @@ body {
 
 .lab-map-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(290px, 340px);
+  grid-template-columns: minmax(270px, 310px) minmax(0, 1fr);
   gap: var(--lab-gap);
   align-items: start;
 }
 .lab-map-sidebar {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1;
   display: grid;
   gap: var(--lab-gap);
@@ -268,16 +268,26 @@ body {
 .lab-map-year-slider { width: 100%; height: 40px; accent-color: var(--lab-primary); cursor: pointer; }
 .lab-map-year-slider:disabled { cursor: default; }
 .lab-map-year-picker .form-select { font-variant-numeric: tabular-nums; }
-.lab-map-card { grid-column: 1; grid-row: 1; }
+.lab-map-card { grid-column: 2; grid-row: 1; }
 .lab-map-card .lab-chart-export { gap: 12px; }
 .lab-map-card #europe-country-plot {
   width: 100%;
-  height: clamp(480px, 62vh, 680px);
+  height: clamp(600px, 76vh, 860px);
   border: 1px solid var(--lab-border);
   border-radius: 12px;
   overflow: hidden;
   background: var(--lab-paper);
 }
+.lab-chart-export .modebar {
+  top: 4px !important;
+  right: 8px !important;
+  background: transparent !important;
+}
+.lab-chart-export .modebar-btn path { fill: var(--lab-plum) !important; }
+.lab-chart-export .modebar-btn:hover { background: var(--lab-panel) !important; border-radius: 6px; }
+.lab-chart-export .js-plotly-plot [data-title]::before,
+.lab-chart-export .js-plotly-plot [data-title]::after { display: none; }
+
 .lab-map-card #europe-country-plot .modebar { top: 12px; left: 12px; right: auto; }
 .lab-map-card #europe-country-plot .modebar-group { display: grid; gap: 4px; padding: 0; background: transparent !important; }
 .lab-map-card #europe-country-plot .modebar-btn {

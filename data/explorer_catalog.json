@@ -602,19 +602,43 @@
     "indicators": {
       "social_trust_score": {
         "name": "Social trust",
-        "description": "Higher scores represent greater trust in other people in this practice dataset."
+        "description": "Higher scores represent greater trust in other people in this practice dataset.",
+        "group": "Values & culture",
+        "direction": "0–10 (0 = you cannot be too careful, 10 = most people can be trusted)",
+        "scale": [
+          0,
+          10
+        ]
       },
       "political_trust_parliament": {
         "name": "Trust in parliament",
-        "description": "Higher scores represent more trust in the country's parliament in this practice dataset."
+        "description": "Higher scores represent more trust in the country's parliament in this practice dataset.",
+        "group": "Political trust & democratic satisfaction",
+        "direction": "0–10 (0 = no trust, 10 = complete trust)",
+        "scale": [
+          0,
+          10
+        ]
       },
       "satisfaction_with_democracy": {
         "name": "Satisfaction with democracy",
-        "description": "Higher scores represent greater satisfaction with how democracy works in the country."
+        "description": "Higher scores represent greater satisfaction with how democracy works in the country.",
+        "group": "Political trust & democratic satisfaction",
+        "direction": "0–10 (0 = extremely dissatisfied, 10 = extremely satisfied)",
+        "scale": [
+          0,
+          10
+        ]
       },
       "immigrant_acceptance_index": {
         "name": "Acceptance of immigrants",
-        "description": "Higher scores represent greater acceptance of immigrants in this practice dataset."
+        "description": "Higher scores represent greater acceptance of immigrants in this practice dataset.",
+        "group": "Immigration & refugees",
+        "direction": "0–10 (0 = worse/undermined, 10 = better/enriched)",
+        "scale": [
+          0,
+          10
+        ]
       }
     }
   }
