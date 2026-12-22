@@ -6,3 +6,4 @@ __pycache__/
 .DS_Store
 
 Shiny/
+data/ess data file.csv

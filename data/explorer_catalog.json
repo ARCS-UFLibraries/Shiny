@@ -588,21 +588,25 @@
     }
   },
   "ess": {
-    "name": "European Social Survey (ESS)",
+    "name": "European Social Survey (ESS, Rounds 1–11)",
     "file": "european_social_survey_trends.csv",
     "country_column": "country",
     "year_column": "year",
     "default_country": "Sweden",
-    "source": "Practice dataset based on European Social Survey themes",
+    "source": "European Social Survey (ESS), Cumulative Data Wizard (Rounds 1–11, 2002–2023)",
     "source_url": "https://www.europeansocialsurvey.org/",
-    "status": "Practice data",
-    "note": "These example scores are teaching values for selected countries and years. Use the original ESS data for research or citation.",
+    "status": "Official survey data (Rounds 1–11)",
+    "note": "Weighted country-round averages computed from 540,671 individual ESS interviews across Rounds 1–11 (anweight, or pspwght in Rounds 2–3). Missing codes (7/8/9, 77/88/99) are excluded and gaps are preserved.",
     "dictionary_file": "ess_workbook_dictionary.csv",
-    "dictionary_note": "This reference lists the questions, modules and fields from the ESS workbook. The charts above show four practice measures. The round column reflects the workbook's notes.",
+    "dictionary_note": "Full ESS workbook codebook covering political trust, democracy, European integration, immigration, values, and participation across Rounds 1–11.",
+    "fixed_year_range": true,
+    "filter_countries_by_indicator": true,
+    "gap_note": "Gaps = country did not participate in that ESS round or question not asked. Source: European Social Survey (Rounds 1–11).",
     "indicators": {
-      "social_trust_score": {
+      "ppltrst": {
         "name": "Social trust",
-        "description": "Higher scores represent greater trust in other people in this practice dataset.",
+        "variable_code": "ppltrst",
+        "description": "Weighted country mean for whether most people can be trusted or you cannot be too careful.",
         "group": "Values & culture",
         "direction": "0–10 (0 = you cannot be too careful, 10 = most people can be trusted)",
         "scale": [
@@ -610,19 +614,76 @@
           10
         ]
       },
-      "political_trust_parliament": {
-        "name": "Trust in parliament",
-        "description": "Higher scores represent more trust in the country's parliament in this practice dataset.",
+      "trstprl": {
+        "name": "Trust in country's parliament",
+        "variable_code": "trstprl",
+        "description": "Weighted country mean of trust in the national parliament.",
         "group": "Political trust & democratic satisfaction",
-        "direction": "0–10 (0 = no trust, 10 = complete trust)",
+        "direction": "0–10 (0 = no trust at all, 10 = complete trust)",
         "scale": [
           0,
           10
         ]
       },
-      "satisfaction_with_democracy": {
+      "trstlgl": {
+        "name": "Trust in the legal system",
+        "variable_code": "trstlgl",
+        "description": "Weighted country mean of trust in the legal system.",
+        "group": "Political trust & democratic satisfaction",
+        "direction": "0–10 (0 = no trust at all, 10 = complete trust)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "trstplc": {
+        "name": "Trust in the police",
+        "variable_code": "trstplc",
+        "description": "Weighted country mean of trust in the police.",
+        "group": "Political trust & democratic satisfaction",
+        "direction": "0–10 (0 = no trust at all, 10 = complete trust)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "trstplt": {
+        "name": "Trust in politicians",
+        "variable_code": "trstplt",
+        "description": "Weighted country mean of trust in politicians.",
+        "group": "Political trust & democratic satisfaction",
+        "direction": "0–10 (0 = no trust at all, 10 = complete trust)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "trstprt": {
+        "name": "Trust in political parties",
+        "variable_code": "trstprt",
+        "description": "Weighted country mean of trust in political parties.",
+        "group": "Political trust & democratic satisfaction",
+        "direction": "0–10 (0 = no trust at all, 10 = complete trust)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "trstep": {
+        "name": "Trust in the European Parliament",
+        "variable_code": "trstep",
+        "description": "Weighted country mean of trust in the European Parliament.",
+        "group": "Political trust & democratic satisfaction",
+        "direction": "0–10 (0 = no trust at all, 10 = complete trust)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "stfdem": {
         "name": "Satisfaction with democracy",
-        "description": "Higher scores represent greater satisfaction with how democracy works in the country.",
+        "variable_code": "stfdem",
+        "description": "Weighted country mean of satisfaction with how democracy works in the country.",
         "group": "Political trust & democratic satisfaction",
         "direction": "0–10 (0 = extremely dissatisfied, 10 = extremely satisfied)",
         "scale": [
@@ -630,15 +691,229 @@
           10
         ]
       },
-      "immigrant_acceptance_index": {
-        "name": "Acceptance of immigrants",
-        "description": "Higher scores represent greater acceptance of immigrants in this practice dataset.",
-        "group": "Immigration & refugees",
-        "direction": "0–10 (0 = worse/undermined, 10 = better/enriched)",
+      "stfgov": {
+        "name": "Satisfaction with national government",
+        "variable_code": "stfgov",
+        "description": "Weighted country mean of satisfaction with the national government.",
+        "group": "Political trust & democratic satisfaction",
+        "direction": "0–10 (0 = extremely dissatisfied, 10 = extremely satisfied)",
         "scale": [
           0,
           10
         ]
+      },
+      "stfeco": {
+        "name": "Satisfaction with the economy",
+        "variable_code": "stfeco",
+        "description": "Weighted country mean of satisfaction with the present state of the economy.",
+        "group": "Political trust & democratic satisfaction",
+        "direction": "0–10 (0 = extremely dissatisfied, 10 = extremely satisfied)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "euftf": {
+        "name": "European unification attitude",
+        "variable_code": "euftf",
+        "description": "Weighted country mean on whether European unification has already gone too far or should go further.",
+        "group": "Europe & the EU",
+        "direction": "0–10 (0 = gone too far, 10 = go further)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "atchctr": {
+        "name": "Emotional attachment to country",
+        "variable_code": "atchctr",
+        "description": "Weighted country mean of how emotionally attached respondents feel to their country.",
+        "group": "Europe & the EU",
+        "direction": "0–10 (0 = not at all emotionally attached, 10 = very emotionally attached)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "imbgeco": {
+        "name": "Immigration bad or good for economy",
+        "variable_code": "imbgeco",
+        "description": "Weighted country mean on whether immigration is bad or good for the country's economy.",
+        "group": "Immigration & refugees",
+        "direction": "0–10 (0 = bad for the economy, 10 = good for the economy)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "imueclt": {
+        "name": "Cultural life undermined or enriched by immigrants",
+        "variable_code": "imueclt",
+        "description": "Weighted country mean on whether cultural life is undermined or enriched by people coming to live from other countries.",
+        "group": "Immigration & refugees",
+        "direction": "0–10 (0 = cultural life undermined, 10 = cultural life enriched)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "imwbcnt": {
+        "name": "Immigrants make country worse or better place",
+        "variable_code": "imwbcnt",
+        "description": "Weighted country mean on whether immigrants make the country a worse or better place to live.",
+        "group": "Immigration & refugees",
+        "direction": "0–10 (0 = worse place to live, 10 = better place to live)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "imsmetn": {
+        "name": "Allow immigrants of same race/ethnic group",
+        "variable_code": "imsmetn",
+        "description": "Weighted country mean on allowing immigrants of the same race or ethnic group as the majority.",
+        "group": "Immigration & refugees",
+        "direction": "1–4 (1 = allow many, 4 = allow none)",
+        "scale": [
+          1,
+          4
+        ]
+      },
+      "imdfetn": {
+        "name": "Allow immigrants of different race/ethnic group",
+        "variable_code": "imdfetn",
+        "description": "Weighted country mean on allowing immigrants of a different race or ethnic group from the majority.",
+        "group": "Immigration & refugees",
+        "direction": "1–4 (1 = allow many, 4 = allow none)",
+        "scale": [
+          1,
+          4
+        ]
+      },
+      "impcntr": {
+        "name": "Allow immigrants from poorer countries outside Europe",
+        "variable_code": "impcntr",
+        "description": "Weighted country mean on allowing immigrants from poorer countries outside Europe.",
+        "group": "Immigration & refugees",
+        "direction": "1–4 (1 = allow many, 4 = allow none)",
+        "scale": [
+          1,
+          4
+        ]
+      },
+      "freehms": {
+        "name": "Gays and lesbians free to live as they wish",
+        "variable_code": "freehms",
+        "description": "Weighted country mean on whether gay men and lesbians should be free to live their own life as they wish.",
+        "group": "Values & culture",
+        "direction": "1–5 (1 = agree strongly, 5 = disagree strongly)",
+        "scale": [
+          1,
+          5
+        ]
+      },
+      "gincdif": {
+        "name": "Government should reduce income differences",
+        "variable_code": "gincdif",
+        "description": "Weighted country mean on whether the government should take measures to reduce differences in income levels.",
+        "group": "Values & culture",
+        "direction": "1–5 (1 = agree strongly, 5 = disagree strongly)",
+        "scale": [
+          1,
+          5
+        ]
+      },
+      "rlgdgr": {
+        "name": "Religiosity (0–10)",
+        "variable_code": "rlgdgr",
+        "description": "Weighted country mean of how religious respondents consider themselves.",
+        "group": "Values & culture",
+        "direction": "0–10 (0 = not at all religious, 10 = very religious)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "rlgatnd": {
+        "name": "Attendance at religious services",
+        "variable_code": "rlgatnd",
+        "description": "Weighted country mean of how often respondents attend religious services apart from special occasions.",
+        "group": "Values & culture",
+        "direction": "1–7 (1 = every day, 7 = never)",
+        "scale": [
+          1,
+          7
+        ]
+      },
+      "lrscale": {
+        "name": "Left–right political placement",
+        "variable_code": "lrscale",
+        "description": "Weighted country mean of respondents' placement on the left–right political scale.",
+        "group": "Values & culture",
+        "direction": "0–10 (0 = left, 10 = right)",
+        "scale": [
+          0,
+          10
+        ]
+      },
+      "polintr": {
+        "name": "Interest in politics",
+        "variable_code": "polintr",
+        "description": "Weighted country mean of respondents' interest in politics.",
+        "group": "Political participation",
+        "direction": "1–4 (1 = very interested, 4 = not at all interested)",
+        "scale": [
+          1,
+          4
+        ]
+      },
+      "vote": {
+        "name": "Voted in last national election (%)",
+        "variable_code": "vote",
+        "description": "Weighted share (%) of eligible respondents reporting they voted in the last national election.",
+        "group": "Political participation",
+        "direction": "0–100% (% of eligible respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "contplt": {
+        "name": "Contacted politician or government official (%)",
+        "variable_code": "contplt",
+        "description": "Weighted share (%) of respondents who contacted a politician, government or local official in the past 12 months.",
+        "group": "Political participation",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "pbldmn": {
+        "name": "Took part in public demonstration (%)",
+        "variable_code": "pbldmn",
+        "description": "Weighted share (%) of respondents who took part in a lawful public demonstration in the past 12 months.",
+        "group": "Political participation",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "sgnptit": {
+        "name": "Signed a petition (%)",
+        "variable_code": "sgnptit",
+        "description": "Weighted share (%) of respondents who signed a petition in the past 12 months.",
+        "group": "Political participation",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
       }
     }
   },

@@ -41,10 +41,10 @@ for _, row in df_ess.iterrows():
     if c not in ess_data:
         ess_data[c] = {}
     ess_data[c][yr] = {
-        "trust": round(float(row["social_trust_score"]), 2),
-        "parliament": round(float(row["political_trust_parliament"]), 2),
-        "democracy": round(float(row["satisfaction_with_democracy"]), 2),
-        "immigrant": round(float(row["immigrant_acceptance_index"]), 2),
+        "trust": None if pd.isna(row["ppltrst"]) else round(float(row["ppltrst"]), 2),
+        "parliament": None if pd.isna(row["trstprl"]) else round(float(row["trstprl"]), 2),
+        "democracy": None if pd.isna(row["stfdem"]) else round(float(row["stfdem"]), 2),
+        "immigrant": None if pd.isna(row["imwbcnt"]) else round(float(row["imwbcnt"]), 2),
     }
 
 ess_coords = {
