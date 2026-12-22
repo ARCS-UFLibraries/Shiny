@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from shiny import reactive, render, ui
 
-from europe_map import COUNTRY_CODES, COUNTRY_MARKERS
+from europe_map import COUNTRY_ALIASES, COUNTRY_CODES, COUNTRY_MARKERS
 from student_explorer import Dataset, Indicator
 
 
@@ -45,12 +45,7 @@ def build_upload(frame, country_column, year_column, name, dictionary=None):
     if country.isna().any() or year.isna().any() or not (year.between(1, 9999) & year.mod(1).eq(0)).all():
         raise ValueError("Every row needs a country name and a whole-number year from 1 to 9999.")
     # Reuse the map's country labels when the upload uses an ISO code or a case variant.
-    aliases = {country.casefold(): country for country in (*COUNTRY_CODES, *COUNTRY_MARKERS)}
-    aliases.update({code.casefold(): country for country, code in COUNTRY_CODES.items()})
-    aliases.update({"xkx": "Kosovo", "mlt": "Malta", "and": "Andorra", "lie": "Liechtenstein",
-                    "mco": "Monaco", "smr": "San Marino", "vat": "Vatican City",
-                    "turkey": "Türkiye", "czech republic": "Czechia", "uk": "United Kingdom"})
-    country = country.map(lambda value: aliases.get(value.casefold(), value))
+    country = country.map(lambda value: COUNTRY_ALIASES.get(value.casefold(), value))
     values = pd.DataFrame({"country": country, "year": year.astype(int)})
     if values.duplicated(["country", "year"]).any():
         raise ValueError("Use one row per country and year. Combine repeated observations before uploading.")
@@ -111,7 +106,7 @@ def upload_ui():
             ui.output_ui("upload_columns"),
             ui.input_action_button("load_student_data", "Use this dataset", class_="btn-primary"),
             ui.output_ui("upload_status"),
-            ui.p("The upload is available in this session. Europe Map uses European country names and supported three-letter codes.",
+            ui.p("The upload is available in this session. The Map supports country names and standard three-letter ISO codes.",
                  class_="lab-caption"),
             class_="lab-chart-card lab-upload",
         ),

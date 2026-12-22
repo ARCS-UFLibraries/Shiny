@@ -20,12 +20,15 @@ class Indicator:
     direction: str = ""
     categories: dict[str, str] | None = None
     variable_code: str = ""
+    unit: str = ""
 
     def display_value(self, value):
         if pd.isna(value):
             return "Missing"
         if self.categories:
             return self.categories[str(int(value))]
+        if self.unit == "%":
+            return f"{value:.1f}%"
         return f"{value:.3f}".rstrip("0").rstrip(".")
 
     def reading_scale(self):
@@ -50,6 +53,11 @@ class Dataset:
     codebook_url: str | None = None
     reference_dictionary: pd.DataFrame | None = None
     dictionary_note: str = ""
+    aggregate_countries: tuple[str, ...] = ()
+    fixed_year_range: bool = False
+    filter_countries_by_indicator: bool = False
+    gap_note: str = ""
+    eu_note: str = ""
 
 
 MAX_COMPARE_COUNTRIES = 4
@@ -164,7 +172,9 @@ def load_catalog(data_dir):
                 raise ValueError(f"{key}: add labels for all category codes in {indicator}.")
         if not indicators:
             raise ValueError(f"{key}: add at least one indicator.")
-        countries = sorted(frame["country"].unique())
+        aggregate = tuple(entry.get("aggregate_countries", ()))
+        raw_countries = sorted(frame["country"].unique())
+        countries = [*[c for c in aggregate if c in raw_countries], *[c for c in raw_countries if c not in aggregate]]
         default = entry.get("default_country", countries[0])
         if default not in countries:
             raise ValueError(f"{key}: default country {default!r} is missing from the data.")
@@ -177,6 +187,11 @@ def load_catalog(data_dir):
             countries=countries, years=sorted(frame["year"].unique().tolist()),
             codebook_url=entry.get("codebook_url"),
             reference_dictionary=reference, dictionary_note=entry.get("dictionary_note", ""),
+            aggregate_countries=aggregate,
+            fixed_year_range=bool(entry.get("fixed_year_range", False)),
+            filter_countries_by_indicator=bool(entry.get("filter_countries_by_indicator", False)),
+            gap_note=entry.get("gap_note", ""),
+            eu_note=entry.get("eu_note", ""),
         )
     if not catalog:
         raise ValueError("Add at least one dataset to explorer_catalog.json.")
@@ -212,6 +227,8 @@ def valid_chart_types(dataset):
 
 def compatible_x_options(dataset, y_key, years=None):
     frame = dataset.values if not years else dataset.values.loc[dataset.values["year"].isin(years)]
+    if dataset.aggregate_countries:
+        frame = frame.loc[~frame["country"].isin(dataset.aggregate_countries)]
     groups = {}
     for code, field in dataset.indicators.items():
         if code == y_key or field.categories:
@@ -221,6 +238,14 @@ def compatible_x_options(dataset, y_key, years=None):
         label = f"{field.name} ({code})" if field.group and not field.variable_code else field.name
         groups.setdefault(field.group, {})[code] = label
     return groups if any(groups) else groups.get("", {})
+
+
+def available_countries_for_indicator(dataset, key):
+    if not dataset.filter_countries_by_indicator:
+        return dataset.countries
+    available = set(dataset.values.loc[dataset.values[key].notna(), "country"])
+    filtered = [country for country in dataset.countries if country in available]
+    return filtered or dataset.countries
 
 
 def explorer_ui(catalog):
@@ -533,10 +558,11 @@ def chart_zoom_script(plot_id, view):
     """
 
 
-def build_chart(rows, countries, years, indicator, trend, bar_x="country"):
+def build_chart(rows, countries, years, indicator, trend, bar_x="country", fixed_year_range=False):
     fig = go.Figure()
     series_count = len(countries)
     grouped_bars = (not trend) and (bar_x == "year") and (not indicator.categories)
+    is_pct = indicator.unit == "%"
     for index, country in enumerate(countries):
         color = COLORS[index % len(COLORS)]
         symbol = SERIES_SYMBOLS[index % len(SERIES_SYMBOLS)]
@@ -570,13 +596,18 @@ def build_chart(rows, countries, years, indicator, trend, bar_x="country"):
         elif trend:
             fig.add_scatter(
                 x=years, y=numbers, name=country, mode="lines+markers+text",
+                connectgaps=False,
                 line={"color": color, "width": 3, "dash": dash},
                 marker={"size": marker_sizes, "symbol": symbol},
                 text=labels, textposition=textpos,
                 textfont={"size": 11, "color": color},
                 cliponaxis=False,
                 customdata=all_labels,
-                hovertemplate="%{x}: %{y:.3f}<extra>%{fullData.name}</extra>",
+                hovertemplate=(
+                    "%{fullData.name}<br>%{x}: %{y:.1f}%<extra></extra>"
+                    if is_pct else
+                    "%{x}: %{y:.3f}<extra>%{fullData.name}</extra>"
+                ),
             )
         else:
             fig.add_bar(
@@ -585,10 +616,23 @@ def build_chart(rows, countries, years, indicator, trend, bar_x="country"):
                 textfont={"size": 11 if grouped_bars and (series_count > 2 or len(years) > 5) else 12, "color": "#292a2d"},
                 cliponaxis=False,
                 marker={"color": color, "pattern": {"shape": pattern, "fgcolor": "#ffffff"}},
-                hovertemplate="%{x}: %{y:.3f}<extra>%{fullData.name}</extra>" if grouped_bars else "%{x}: %{y:.3f}<extra></extra>",
+                hovertemplate=(
+                    ("%{fullData.name}<br>%{x}: %{y:.1f}%<extra></extra>" if is_pct else "%{x}: %{y:.3f}<extra>%{fullData.name}</extra>")
+                    if grouped_bars else
+                    ("%{x}: %{y:.1f}%<extra></extra>" if is_pct else "%{x}: %{y:.3f}<extra></extra>")
+                ),
             )
+            if not grouped_bars and numbers and numbers[0] is None:
+                fig.add_scatter(
+                    x=[country], y=[0], mode="text", text=["No data"],
+                    textposition="top center", textfont={"size": 11, "color": "#6b705c"},
+                    cliponaxis=False, showlegend=False,
+                    hovertext=f"{country}: No data", hovertemplate="%{hovertext}<extra></extra>",
+                )
     if trend:
-        if len(years) <= 8:
+        if fixed_year_range and years:
+            fig.update_xaxes(tickformat="d", dtick=2, tick0=years[0], range=[years[0] - 0.5, years[-1] + 0.5])
+        elif len(years) <= 8:
             fig.update_xaxes(tickmode="array", tickvals=years)
         else:
             fig.update_xaxes(tickformat="d", nticks=6)
@@ -601,10 +645,12 @@ def build_chart(rows, countries, years, indicator, trend, bar_x="country"):
     if scale and not trend:
         scale = [min(0, scale[0]), max(0, scale[1])]
     yaxis = {
-        "title": indicator.name,
+        "title": "% of respondents" if is_pct else indicator.name,
         "gridcolor": "#eee3db", "zerolinecolor": "#ddbea9", "showline": True, "linecolor": "#ddbea9",
         "automargin": True, "range": scale, "rangemode": None if trend else "tozero",
     }
+    if is_pct:
+        yaxis["ticksuffix"] = "%"
     if scale and not indicator.categories:
         span = scale[1] - scale[0]
         if span in (1, 10, 100):
@@ -665,8 +711,9 @@ def fit_linear_regression(data):
     return LinearFit(slope, r_squared, x_range, endpoints.tolist())
 
 
-def build_comparison_chart(data, field, view, second=None, fit=None):
+def build_comparison_chart(data, field, view, second=None, fit=None, years=None, fixed_year_range=False):
     figure = go.Figure()
+    is_pct = field.unit == "%"
     if view == "scatter":
         labels, positions = scatter_point_labels(data, field, second)
         point_details = [
@@ -697,20 +744,35 @@ def build_comparison_chart(data, field, view, second=None, fit=None):
                 x=fit.x_range, y=fit.fitted, name="Linear fit", mode="lines", hoverinfo="skip",
                 line={"color": "#6d597a", "width": 3, "dash": "dash"},
             )
-        figure.update_xaxes(title=second.name, range=second.scale if second else None)
-        figure.update_yaxes(title=field.name, range=field.scale)
+        second_pct = bool(second and second.unit == "%")
+        figure.update_xaxes(
+            title=f"{second.name} (%)" if second_pct else second.name,
+            range=second.scale if second else None,
+            ticksuffix="%" if second_pct else "",
+        )
+        figure.update_yaxes(
+            title=f"{field.name} (%)" if is_pct else field.name,
+            range=field.scale,
+            ticksuffix="%" if is_pct else "",
+        )
     elif view == "heatmap":
         grid = data.pivot(index="country", columns="year", values="value")
+        if fixed_year_range and years:
+            grid = grid.reindex(columns=years)
         small_grid = grid.shape[0] <= 20 and grid.shape[1] <= 12
         figure.add_heatmap(
             x=grid.columns.tolist(), y=grid.index.tolist(), z=grid.to_numpy(),
             colorscale=[[0, "#eaac8b"], [0.45, "#e56b6f"], [0.72, "#b56576"], [1, "#6d597a"]],
-            colorbar={"title": field.name},
-            texttemplate="%{z:.2f}" if small_grid else None,
+            colorbar={"title": "% of respondents" if is_pct else field.name, "ticksuffix": "%" if is_pct else ""},
+            texttemplate=("%{z:.1f}%" if is_pct else "%{z:.2f}") if small_grid else None,
             textfont={"size": 10} if small_grid else None,
-            hoverongaps=False, hovertemplate="%{y}<br>%{x}: %{z}<extra></extra>",
+            hoverongaps=False,
+            hovertemplate="%{y}<br>%{x}: %{z:.1f}%<extra></extra>" if is_pct else "%{y}<br>%{x}: %{z}<extra></extra>",
         )
-        figure.update_xaxes(title="Year", tickformat="d")
+        if fixed_year_range and years:
+            figure.update_xaxes(title="Year", tickformat="d", dtick=2, tick0=years[0], range=[years[0] - 0.5, years[-1] + 0.5])
+        else:
+            figure.update_xaxes(title="Year", tickformat="d")
         figure.update_yaxes(autorange="reversed")
     elif view == "histogram":
         figure.add_histogram(
@@ -725,7 +787,11 @@ def build_comparison_chart(data, field, view, second=None, fit=None):
                 annotation_text=f"Median: {field.display_value(med)}", annotation_position="top right",
                 annotation_font={"size": 11, "color": "#a44200"},
             )
-        figure.update_xaxes(title=field.name, range=field.scale, showline=True, linecolor="#ddbea9")
+        figure.update_xaxes(
+            title=f"{field.name} (%)" if is_pct else field.name,
+            range=field.scale, ticksuffix="%" if is_pct else "",
+            showline=True, linecolor="#ddbea9",
+        )
         figure.update_yaxes(title="Number of countries")
     else:
         figure.add_box(
@@ -768,7 +834,11 @@ def build_comparison_chart(data, field, view, second=None, fit=None):
                 textfont={"size": 11, "color": "#a44200"},
                 cliponaxis=False, showlegend=False, hoverinfo="skip",
             )
-        figure.update_xaxes(title=field.name, range=field.scale, showline=True, linecolor="#ddbea9")
+        figure.update_xaxes(
+            title=f"{field.name} (%)" if is_pct else field.name,
+            range=field.scale, ticksuffix="%" if is_pct else "",
+            showline=True, linecolor="#ddbea9",
+        )
         figure.update_yaxes(showticklabels=False, range=[-0.65, 0.65])
     figure.update_layout(
         template="plotly_white",
@@ -826,8 +896,14 @@ def explorer_server(input, catalog, map_selection):
 
     @reactive.calc
     def countries():
-        primary = value("country", active().default_country)
-        compared = normalize_compare_countries(value("compare_country", ()), primary)
+        dataset = active()
+        key, _ = indicator()
+        allowed = available_countries_for_indicator(dataset, key)
+        fallback = dataset.default_country if dataset.default_country in allowed else allowed[0]
+        primary = value("country", fallback)
+        if primary not in allowed:
+            primary = fallback
+        compared = [c for c in normalize_compare_countries(value("compare_country", ()), primary) if c in allowed]
         return [primary, *compared]
 
     @reactive.calc
@@ -890,16 +966,47 @@ def explorer_server(input, catalog, map_selection):
 
     @reactive.calc
     def rows():
-        dataset = active().values
+        dataset_obj = active()
+        dataset = dataset_obj.values
         key, _ = indicator()
         selected = dataset["year"].isin(shown_years())
         view = chart_view()
-        if view not in ALL_COUNTRY_VIEWS:
+        if view in ALL_COUNTRY_VIEWS:
+            if dataset_obj.aggregate_countries:
+                selected &= ~dataset["country"].isin(dataset_obj.aggregate_countries)
+        else:
             selected &= dataset["country"].isin(countries())
         columns = {key: "value"}
         if view == "scatter" and second_indicator():
             columns[second_indicator()] = "second"
         return dataset.loc[selected, ["country", "year", *columns]].rename(columns=columns)
+
+    @reactive.effect
+    def sync_countries_for_indicator():
+        dataset = active()
+        if not dataset.filter_countries_by_indicator or chart_view() in ALL_COUNTRY_VIEWS:
+            return
+        key, _ = indicator()
+        allowed = available_countries_for_indicator(dataset, key)
+        country_id = input_id("country")
+        compare_id = input_id("compare_country")
+        fallback = dataset.default_country if dataset.default_country in allowed else allowed[0]
+        if country_id in input:
+            with reactive.isolate():
+                current = input[country_id]()
+            selected = current if current in allowed else fallback
+            ui.update_selectize(country_id, choices=allowed, selected=selected)
+        else:
+            selected = fallback
+        if compare_id in input:
+            with reactive.isolate():
+                current_compare = input[compare_id]()
+            compare_selected = [c for c in normalize_compare_countries(current_compare, selected) if c in allowed]
+            ui.update_selectize(
+                compare_id,
+                choices=[c for c in allowed if c != selected],
+                selected=compare_selected,
+            )
 
     @reactive.effect
     def sync_x_for_scatter():
@@ -954,10 +1061,11 @@ def explorer_server(input, catalog, map_selection):
             key, field = indicator()
             x_selected = second_indicator() if view == "scatter" else None
             bar_selected = bar_x_mode()
+        allowed_countries = available_countries_for_indicator(dataset, key)
         controls = []
         if view in {"trend", "compare"}:
             controls.append(
-                ui.input_selectize(input_id("country"), "Country", dataset.countries, selected=country, width="100%")
+                ui.input_selectize(input_id("country"), "Country", allowed_countries, selected=country, width="100%")
             )
         if view in {"trend", "heatmap"}:
             controls.extend([
@@ -1013,9 +1121,10 @@ def explorer_server(input, catalog, map_selection):
         if chart_view() in ALL_COUNTRY_VIEWS:
             return ui.p("All countries with data", class_="lab-caption")
         handoff()
-        primary = value("country", dataset.default_country)
+        primary = countries()[0]
+        allowed_countries = available_countries_for_indicator(dataset, indicator()[0])
         with reactive.isolate():
-            selected = normalize_compare_countries(value("compare_country", ()), primary)
+            selected = [c for c in normalize_compare_countries(value("compare_country", ()), primary) if c in allowed_countries]
         return ui.tags.details(
             ui.tags.summary(
                 f"Comparing {len(selected) + 1} countries"
@@ -1025,7 +1134,7 @@ def explorer_server(input, catalog, map_selection):
             ui.input_selectize(
                 input_id("compare_country"),
                 "Compare with",
-                [country for country in dataset.countries if country != primary],
+                [country for country in allowed_countries if country != primary],
                 selected=selected,
                 multiple=True,
                 remove_button=True,
@@ -1094,14 +1203,27 @@ def explorer_server(input, catalog, map_selection):
         fit = fit_linear_regression(plotted) if show_regression else None
         years = shown_years()
         bar_mode = bar_x_mode()
+        dataset_obj = active()
         if view in ALL_COUNTRY_VIEWS:
             fig = build_comparison_chart(
                 data if view == "heatmap" else plotted, field, view,
-                active().indicators[second_key] if second_key else None, fit=fit,
+                dataset_obj.indicators[second_key] if second_key else None, fit=fit,
+                years=years, fixed_year_range=dataset_obj.fixed_year_range,
+            )
+            has_gaps = (
+                view == "heatmap" and (
+                    data["value"].isna().any() or len(plotted) < (data["country"].nunique() * len(years))
+                )
             )
         else:
-            fig = build_chart(data, countries(), years, field, view == "trend", bar_x=bar_mode)
+            fig = build_chart(
+                data, countries(), years, field, view == "trend",
+                bar_x=bar_mode, fixed_year_range=dataset_obj.fixed_year_range,
+            )
             missing = [country for country in countries() if country not in set(plotted["country"])]
+            present_cells = len(plotted.loc[plotted["country"].isin(countries()) & plotted["year"].isin(years)])
+            has_gaps = present_cells < (len(countries()) * len(years))
+        has_eu = bool(dataset_obj.eu_note and view not in ALL_COUNTRY_VIEWS and (set(countries()) & set(dataset_obj.aggregate_countries)))
         period = str(years[0]) if years[0] == years[-1] else f"{years[0]} to {years[-1]}"
         title = (
             f"{field.name} vs. {active().indicators[second_key].name}" if second_key
@@ -1119,7 +1241,12 @@ def explorer_server(input, catalog, map_selection):
             measure_line = f"What it measures: {field.description}"
             if field.direction and not field.categories:
                 measure_line += f" Scale: {field.direction}"
-        image_script = image_export_script(export_title, measure_line, "data-visualisation-lab-chart")
+        footer_parts = [measure_line]
+        if has_gaps and dataset_obj.gap_note:
+            footer_parts.append(dataset_obj.gap_note)
+        if has_eu:
+            footer_parts.append(dataset_obj.eu_note)
+        image_script = image_export_script(export_title, " · ".join(footer_parts), "data-visualisation-lab-chart")
         zoom_script = chart_zoom_script("{plot_id}", view)
         regression_context = None
         if fit:
@@ -1169,6 +1296,8 @@ def explorer_server(input, catalog, map_selection):
                     "Drag a box or scroll to zoom into clustered points; double-click or press Reset axes to zoom out.",
                     class_="lab-caption",
                 ) if zoomable else None,
+                ui.p(dataset_obj.gap_note, class_="lab-caption") if (has_gaps and dataset_obj.gap_note) else None,
+                ui.p(dataset_obj.eu_note, class_="lab-caption") if has_eu else None,
                 ui.p(measure_line, class_="lab-caption"),
                 class_="lab-chart-export",
             ),

@@ -641,5 +641,190 @@
         ]
       }
     }
+  },
+  "eurobarometer": {
+    "name": "Standard Eurobarometer (2004–2026)",
+    "file": "eurobarometer_spring_2004_2026.csv",
+    "country_column": "country",
+    "year_column": "year",
+    "default_country": "EU (members at the time)",
+    "source": "European Commission, Brussels. Standard Eurobarometer, spring waves 2004–2026. GESIS Data Archive, Cologne.",
+    "source_url": "https://www.gesis.org/en/eurobarometer-data-service/home",
+    "status": "Official survey waves (spring 2004–2026)",
+    "note": "Cite as: European Commission, Brussels. Standard Eurobarometer, spring waves 2004–2026. GESIS Data Archive, Cologne. Empty cells mean the question was not asked in that country or year; gaps are preserved and never filled.",
+    "aggregate_countries": [
+      "EU (members at the time)"
+    ],
+    "fixed_year_range": true,
+    "filter_countries_by_indicator": true,
+    "gap_note": "Gaps = question not asked that year. Source: Standard Eurobarometer (spring waves), GESIS.",
+    "eu_note": "EU average: member states at the time of each survey; the UK is included until 2019.",
+    "indicators": {
+      "trust_eu": {
+        "name": "Trust in the European Union",
+        "description": "Share of respondents (%) who tend to trust the European Union.",
+        "group": "Trust in institutions",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "trust_national_parliament": {
+        "name": "Trust in national parliament",
+        "description": "Share of respondents (%) who tend to trust their national parliament.",
+        "group": "Trust in institutions",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "trust_national_government": {
+        "name": "Trust in national government",
+        "description": "Share of respondents (%) who tend to trust their national government.",
+        "group": "Trust in institutions",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "trust_european_parliament": {
+        "name": "Trust in the European Parliament",
+        "description": "Share of respondents (%) who tend to trust the European Parliament.",
+        "group": "Trust in institutions",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "satisfied_democracy_country": {
+        "name": "Satisfaction with national democracy",
+        "description": "Share of respondents (%) very or fairly satisfied with the way democracy works in their country.",
+        "group": "Democratic & economic outlook",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "voice_counts_eu": {
+        "name": "My voice counts in the EU",
+        "description": "Share of respondents (%) who tend to agree that their voice counts in the European Union.",
+        "group": "EU attitudes & identity",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "eu_image_positive": {
+        "name": "Positive image of the EU",
+        "description": "Share of respondents (%) with a very or fairly positive image of the EU.",
+        "group": "EU attitudes & identity",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "optimistic_eu_future": {
+        "name": "Optimistic about EU future",
+        "description": "Share of respondents (%) very or fairly optimistic about the future of the EU.",
+        "group": "EU attitudes & identity",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "feel_eu_citizen": {
+        "name": "Feel like an EU citizen",
+        "description": "Share of respondents (%) who feel they are citizens of the EU (asked in EU member states; UK included until 2019).",
+        "group": "EU attitudes & identity",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "for_future_enlargement": {
+        "name": "Support for future EU enlargement",
+        "description": "Share of respondents (%) in favour of future enlargement of the EU to include other countries.",
+        "group": "EU policy support",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "for_euro": {
+        "name": "Support for the euro",
+        "description": "Share of respondents (%) in favour of a European economic and monetary union with one single currency, the euro.",
+        "group": "EU policy support",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "for_common_defence_policy": {
+        "name": "Support for a common defence policy",
+        "description": "Share of respondents (%) in favour of a common defence and security policy among EU member states.",
+        "group": "EU policy support",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "for_common_migration_policy": {
+        "name": "Support for a common migration policy",
+        "description": "Share of respondents (%) in favour of a common European policy on migration (asked in EU member states; UK included until 2019).",
+        "group": "EU policy support",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "immigration_top_issue_country": {
+        "name": "Immigration named as top national issue",
+        "description": "Share of respondents (%) naming immigration among the two most important issues facing their country.",
+        "group": "Public priorities & economy",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      },
+      "good_national_economy": {
+        "name": "Positive view of the national economy",
+        "description": "Share of respondents (%) judging the current situation of the national economy as very or rather good.",
+        "group": "Democratic & economic outlook",
+        "direction": "0–100% (% of respondents)",
+        "scale": [
+          0,
+          100
+        ],
+        "unit": "%"
+      }
+    }
   }
 }

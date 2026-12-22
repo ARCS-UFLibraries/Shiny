@@ -1,6 +1,7 @@
 import json
 from html import escape
 from math import cos, radians
+from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -52,6 +53,107 @@ LABEL_PRIORITY = (
     "Croatia", "Slovakia", "Estonia", "Latvia", "Lithuania", "Cyprus", "Georgia",
     "Moldova", "Albania", "Montenegro", "Bosnia and Herzegovina", "North Macedonia", "Slovenia",
 )
+WORLD_LABEL_PRIORITY = (
+    "United States of America", "Canada", "Mexico", "Brazil", "Argentina", "Colombia", "Peru", "Chile",
+    "United Kingdom", "France", "Germany", "Spain", "Italy", "Poland", "Sweden", "Ukraine", "Russia", "Türkiye",
+    "Egypt", "Algeria", "Morocco", "Nigeria", "Ethiopia", "Kenya", "Democratic Republic of the Congo", "South Africa",
+    "Saudi Arabia", "Iran", "Iraq", "Pakistan", "India", "China", "Mongolia", "Kazakhstan",
+    "Indonesia", "Japan", "South Korea", "Thailand", "Vietnam", "Australia", "New Zealand",
+)
+WORLD_ISO_NAMES = {
+    "ABW": "Aruba", "AFG": "Afghanistan", "AGO": "Angola", "AIA": "Anguilla", "ALA": "Åland Islands",
+    "ALB": "Albania", "AND": "Andorra", "ARE": "United Arab Emirates", "ARG": "Argentina", "ARM": "Armenia",
+    "ASM": "American Samoa", "ATA": "Antarctica", "ATF": "French Southern Territories", "ATG": "Antigua and Barbuda",
+    "AUS": "Australia", "AUT": "Austria", "AZE": "Azerbaijan", "BDI": "Burundi", "BEL": "Belgium",
+    "BEN": "Benin", "BFA": "Burkina Faso", "BGD": "Bangladesh", "BGR": "Bulgaria", "BHR": "Bahrain",
+    "BHS": "Bahamas", "BIH": "Bosnia and Herzegovina", "BLM": "Saint Barthélemy", "BLR": "Belarus", "BLZ": "Belize",
+    "BMU": "Bermuda", "BOL": "Bolivia", "BRA": "Brazil", "BRB": "Barbados", "BRN": "Brunei",
+    "BTN": "Bhutan", "BWA": "Botswana", "CAF": "Central African Republic", "CAN": "Canada", "CHE": "Switzerland",
+    "CHL": "Chile", "CHN": "China", "CIV": "Ivory Coast", "CMR": "Cameroon",
+    "COD": "Democratic Republic of the Congo", "COG": "Republic of the Congo", "COK": "Cook Islands",
+    "COL": "Colombia", "COM": "Comoros", "CPV": "Cape Verde", "CRI": "Costa Rica", "CUB": "Cuba",
+    "CUW": "Curaçao", "CYM": "Cayman Islands", "CYP": "Cyprus", "CZE": "Czechia", "DEU": "Germany",
+    "DJI": "Djibouti", "DMA": "Dominica", "DNK": "Denmark", "DOM": "Dominican Republic", "DZA": "Algeria",
+    "ECU": "Ecuador", "EGY": "Egypt", "ERI": "Eritrea", "ESH": "Western Sahara", "ESP": "Spain",
+    "EST": "Estonia", "ETH": "Ethiopia", "FIN": "Finland", "FJI": "Fiji", "FLK": "Falkland Islands",
+    "FRA": "France", "FRO": "Faroe Islands", "FSM": "Micronesia", "GAB": "Gabon", "GBR": "United Kingdom",
+    "GEO": "Georgia", "GGY": "Guernsey", "GHA": "Ghana", "GIN": "Guinea", "GMB": "The Gambia",
+    "GNB": "Guinea-Bissau", "GNQ": "Equatorial Guinea", "GRC": "Greece", "GRD": "Grenada", "GRL": "Greenland",
+    "GTM": "Guatemala", "GUM": "Guam", "GUY": "Guyana", "HKG": "Hong Kong",
+    "HMD": "Heard Island and McDonald Islands", "HND": "Honduras", "HRV": "Croatia", "HTI": "Haiti", "HUN": "Hungary",
+    "IDN": "Indonesia", "IMN": "Isle of Man", "IND": "India", "IOT": "British Indian Ocean Territory",
+    "IRL": "Ireland", "IRN": "Iran", "IRQ": "Iraq", "ISL": "Iceland", "ISR": "Israel", "ITA": "Italy",
+    "JAM": "Jamaica", "JEY": "Jersey", "JOR": "Jordan", "JPN": "Japan", "KAZ": "Kazakhstan", "KEN": "Kenya",
+    "KGZ": "Kyrgyzstan", "KHM": "Cambodia", "KIR": "Kiribati", "KNA": "Saint Kitts and Nevis",
+    "KOR": "South Korea", "KWT": "Kuwait", "LAO": "Laos", "LBN": "Lebanon", "LBR": "Liberia", "LBY": "Libya",
+    "LCA": "Saint Lucia", "LIE": "Liechtenstein", "LKA": "Sri Lanka", "LSO": "Lesotho", "LTU": "Lithuania",
+    "LUX": "Luxembourg", "LVA": "Latvia", "MAC": "Macau", "MAF": "Saint Martin", "MAR": "Morocco",
+    "MCO": "Monaco", "MDA": "Moldova", "MDG": "Madagascar", "MDV": "Maldives", "MEX": "Mexico",
+    "MHL": "Marshall Islands", "MKD": "North Macedonia", "MLI": "Mali", "MLT": "Malta", "MMR": "Burma/Myanmar",
+    "MNE": "Montenegro", "MNG": "Mongolia", "MNP": "Northern Mariana Islands", "MOZ": "Mozambique",
+    "MRT": "Mauritania", "MSR": "Montserrat", "MUS": "Mauritius", "MWI": "Malawi", "MYS": "Malaysia",
+    "NAM": "Namibia", "NCL": "New Caledonia", "NER": "Niger", "NFK": "Norfolk Island", "NGA": "Nigeria",
+    "NIC": "Nicaragua", "NIU": "Niue", "NLD": "Netherlands", "NOR": "Norway", "NPL": "Nepal", "NRU": "Nauru",
+    "NZL": "New Zealand", "OMN": "Oman", "PAK": "Pakistan", "PAN": "Panama", "PCN": "Pitcairn Islands",
+    "PER": "Peru", "PHL": "Philippines", "PLW": "Palau", "PNG": "Papua New Guinea", "POL": "Poland",
+    "PRI": "Puerto Rico", "PRK": "North Korea", "PRT": "Portugal", "PRY": "Paraguay",
+    "PSE": "Palestine/West Bank", "PYF": "French Polynesia", "QAT": "Qatar", "ROU": "Romania",
+    "RUS": "Russia", "RWA": "Rwanda", "SAU": "Saudi Arabia", "SDN": "Sudan", "SEN": "Senegal",
+    "SGP": "Singapore", "SGS": "South Georgia", "SHN": "Saint Helena", "SLB": "Solomon Islands",
+    "SLE": "Sierra Leone", "SLV": "El Salvador", "SMR": "San Marino", "SOM": "Somalia",
+    "SPM": "Saint Pierre and Miquelon", "SRB": "Serbia", "SSD": "South Sudan", "STP": "Sao Tome and Principe",
+    "SUR": "Suriname", "SVK": "Slovakia", "SVN": "Slovenia", "SWE": "Sweden", "SWZ": "Eswatini",
+    "SXM": "Sint Maarten", "SYC": "Seychelles", "SYR": "Syria", "TCA": "Turks and Caicos Islands",
+    "TCD": "Chad", "TGO": "Togo", "THA": "Thailand", "TJK": "Tajikistan", "TKM": "Turkmenistan",
+    "TLS": "Timor-Leste", "TON": "Tonga", "TTO": "Trinidad and Tobago", "TUN": "Tunisia", "TUR": "Türkiye",
+    "TWN": "Taiwan", "TZA": "Tanzania", "UGA": "Uganda", "UKR": "Ukraine", "URY": "Uruguay",
+    "USA": "United States of America", "UZB": "Uzbekistan", "VAT": "Vatican City",
+    "VCT": "Saint Vincent and the Grenadines", "VEN": "Venezuela", "VGB": "British Virgin Islands",
+    "VIR": "U.S. Virgin Islands", "VNM": "Vietnam", "VUT": "Vanuatu", "WLF": "Wallis and Futuna",
+    "WSM": "Samoa", "YEM": "Yemen", "ZAF": "South Africa", "ZMB": "Zambia", "ZWE": "Zimbabwe",
+}
+WORLD_CODES = {name: iso for iso, name in WORLD_ISO_NAMES.items()}
+COUNTRY_ALIASES = {
+    **{name.casefold(): name for name in (*WORLD_CODES, *COUNTRY_MARKERS)},
+    **{iso.casefold(): name for name, iso in WORLD_CODES.items()},
+    "xkx": "Kosovo",
+    "turkey": "Türkiye",
+    "czech republic": "Czechia",
+    "uk": "United Kingdom",
+    "united states": "United States of America",
+    "us": "United States of America",
+    "myanmar": "Burma/Myanmar",
+    "burma": "Burma/Myanmar",
+    "côte d'ivoire": "Ivory Coast",
+    "cote d'ivoire": "Ivory Coast",
+    "gambia": "The Gambia",
+    "palestine": "Palestine/West Bank",
+    "congo": "Republic of the Congo",
+    "dr congo": "Democratic Republic of the Congo",
+    "cabo verde": "Cape Verde",
+    "russian federation": "Russia",
+    "swaziland": "Eswatini",
+    "viet nam": "Vietnam",
+}
+
+
+def _load_world_centroids():
+    centroids = {}
+    asset = Path(__file__).resolve().parent / "www" / "map-assets" / "world_50m.json"
+    if asset.exists():
+        topo = json.loads(asset.read_text(encoding="utf-8"))
+        for geom in topo.get("objects", {}).get("countries", {}).get("geometries", []):
+            iso = geom.get("id")
+            ct = geom.get("properties", {}).get("ct")
+            if iso in WORLD_ISO_NAMES and ct and len(ct) == 2:
+                centroids[WORLD_ISO_NAMES[iso]] = (float(ct[1]), float(ct[0]))
+    centroids.update(COUNTRY_MARKERS)
+    centroids["India"] = (22.5, 79.0)
+    return centroids
+
+
+WORLD_CENTROIDS = _load_world_centroids()
+EUROPE_MICROSTATES = {"Andorra", "Kosovo", "Liechtenstein", "Malta", "Monaco", "San Marino", "Vatican City"}
 NO_DATA = "#b7b7a4"
 MAP_MARKER = "#355070"
 MAP_BACKGROUND = "#fffaf6"
@@ -69,7 +171,7 @@ CATEGORY_SYMBOLS = (
 def map_ui(catalog):
     return ui.tags.main(
         ui.div(
-            ui.h1("Europe Map"),
+            ui.h1("Map Explorer"),
             ui.p("Compare countries for one indicator in the same year."),
             class_="lab-intro",
         ),
@@ -99,11 +201,16 @@ def map_ui(catalog):
     )
 
 
-def map_figure(values, field, scale):
+def map_figure(values, field, scale, scope_mode="europe"):
     figure = go.Figure()
+    normalized_values = {}
+    for country, val in values.items():
+        canonical = COUNTRY_ALIASES.get(str(country).casefold(), country)
+        if canonical not in normalized_values or pd.isna(normalized_values[canonical]):
+            normalized_values[canonical] = val
 
     def tooltip(country):
-        value = values.get(country)
+        value = normalized_values.get(country)
         title = f"<b>{escape(country)}</b><br>"
         if pd.isna(value):
             return title + "No data"
@@ -112,13 +219,19 @@ def map_figure(values, field, scale):
             text += f"<br>{escape(field.direction)}"
         return text
 
-    point_only_markers = {c: pt for c, pt in COUNTRY_MARKERS.items() if c not in COUNTRY_CODES}
+    point_targets = {
+        c: COUNTRY_MARKERS[c]
+        for c in (EUROPE_MICROSTATES if scope_mode == "europe" else {"Kosovo"})
+        if c in COUNTRY_MARKERS
+    }
 
     def add_layer(countries, colors, continuous=False, label=None, symbol="circle"):
-        point_targets = point_only_markers if continuous else COUNTRY_MARKERS
-        for locations, draw in ((COUNTRY_CODES, "area"), (point_targets, "point")):
-            if draw == "point" and colors == NO_DATA:
-                continue
+        targets = ((WORLD_CODES, "area"), (point_targets if (continuous or field.categories) else {}, "point"))
+        if field.categories and colors != NO_DATA:
+            targets = ((WORLD_CODES, "area"), ({c: WORLD_CENTROIDS[c] for c in countries if c in WORLD_CENTROIDS and (scope_mode == "europe" and c in COUNTRY_MARKERS or c == "Kosovo")}, "point"))
+        for locations, draw in targets:
+            if draw == "point" and colors == NO_DATA and scope_mode == "world":
+                locations = {c: pt for c, pt in point_targets.items() if c == "Kosovo"}
             selected = [country for country in countries if country in locations]
             if not selected:
                 continue
@@ -129,7 +242,7 @@ def map_figure(values, field, scale):
             if draw == "area":
                 figure.add_choropleth(
                     **common, locations=[locations[c] for c in selected], locationmode="ISO-3",
-                    z=[float(values[c]) for c in selected] if continuous else [0] * len(selected),
+                    z=[float(normalized_values[c]) for c in selected] if continuous else [0] * len(selected),
                     coloraxis="coloraxis" if continuous else None,
                     colorscale=None if continuous else [[0, colors], [1, colors]],
                     showscale=False, showlegend=False,
@@ -140,18 +253,19 @@ def map_figure(values, field, scale):
                     **common, mode="markers", name=escape(label) if label else None, showlegend=label is not None,
                     lat=[locations[c][0] for c in selected], lon=[locations[c][1] for c in selected],
                     marker=dict(
-                        color=MAP_MARKER if continuous else colors,
-                        size=12 if not continuous else 14, symbol=symbol, line=dict(color="#ffffff", width=1.5),
+                        color=NO_DATA if colors == NO_DATA else (MAP_MARKER if continuous else colors),
+                        size=9 if colors == NO_DATA else (12 if not continuous else 14),
+                        symbol=symbol, line=dict(color="#ffffff", width=1.5),
                     ),
                 )
 
-    locations = list(COUNTRY_MARKERS)
-    observed = [country for country in locations if pd.notna(values.get(country))]
-    add_layer([country for country in locations if country not in observed], NO_DATA)
+    all_countries = list(dict.fromkeys([*WORLD_CODES, *EUROPE_MICROSTATES]))
+    observed = [country for country in all_countries if pd.notna(normalized_values.get(country))]
+    add_layer([country for country in all_countries if country not in observed], NO_DATA)
     if field.categories:
         for i, (code, label) in enumerate(field.categories.items()):
             add_layer(
-                [c for c in observed if values[c] == int(code)],
+                [c for c in observed if normalized_values[c] == int(code)],
                 CATEGORY_COLORS[i % len(CATEGORY_COLORS)], label=label,
                 symbol=CATEGORY_SYMBOLS[i % len(CATEGORY_SYMBOLS)],
             )
@@ -168,24 +282,29 @@ def map_figure(values, field, scale):
                 "colorbar": {"thickness": 12, "orientation": "h", "len": 0.55, "y": 0, "yanchor": "top"},
             })
     if observed:
-        ordered = [
-            *[c for c in LABEL_PRIORITY if c in observed and c in COUNTRY_CODES],
-            *[c for c in observed if c not in LABEL_PRIORITY and c in COUNTRY_CODES],
-        ]
+        if scope_mode == "world":
+            priority = WORLD_LABEL_PRIORITY
+            pool = [c for c in observed if c in WORLD_CODES and c in WORLD_CENTROIDS]
+            rx, ry = 11.0, 5.2
+        else:
+            priority = LABEL_PRIORITY
+            pool = [c for c in observed if c in COUNTRY_CODES and c in WORLD_CENTROIDS]
+            rx, ry = 2.4, 1.35
+        ordered = [*[c for c in priority if c in pool], *[c for c in pool if c not in priority]]
         placed = []
         dark_lats, dark_lons, dark_texts = [], [], []
         light_lats, light_lons, light_texts = [], [], []
         low_v, high_v = scale if not field.categories else (0, 1)
         span_v = (high_v - low_v) or 1.0
         for country in ordered:
-            lat, lon = COUNTRY_MARKERS[country]
+            lat, lon = WORLD_CENTROIDS[country]
             if not all(
-                (((lon - olon) * cos(radians((lat + olat) / 2))) / 2.4) ** 2 + ((lat - olat) / 1.35) ** 2 >= 1.0
+                (((lon - olon) * cos(radians((lat + olat) / 2))) / rx) ** 2 + ((lat - olat) / ry) ** 2 >= 1.0
                 for olat, olon in placed
             ):
                 continue
             placed.append((lat, lon))
-            val = values[country]
+            val = normalized_values[country]
             label_text = escape(country) if field.categories else f"{escape(country)}<br>{escape(field.display_value(val))}"
             use_light = (not field.categories) and ((float(val) - low_v) / span_v >= 0.55)
             if use_light:
@@ -207,14 +326,23 @@ def map_figure(values, field, scale):
                     mode="text", showlegend=False, hoverinfo="skip",
                     textfont={"size": 9, "color": font_color, "family": "Manrope, system-ui, sans-serif"},
                 )
-    figure.update_geos(
-        scope="world", resolution=50, projection_type="conic equal area",
-        projection_rotation={"lon": 14}, projection_parallels=[43, 62],
-        center={"lat": 52, "lon": 14},
-        lataxis_range=[34, 71.5], lonaxis_range=[-25, 47],
-        bgcolor=MAP_BACKGROUND, showland=True, landcolor=NO_DATA,
-        showcountries=True, countrycolor="#ffffff",
-    )
+    if scope_mode == "world":
+        figure.update_geos(
+            scope="world", resolution=50, projection_type="natural earth",
+            center={"lat": 18, "lon": 12},
+            lataxis_range=[-58, 84], lonaxis_range=[-170, 180],
+            bgcolor=MAP_BACKGROUND, showland=True, landcolor=NO_DATA,
+            showcountries=True, countrycolor="#ffffff",
+        )
+    else:
+        figure.update_geos(
+            scope="world", resolution=50, projection_type="conic equal area",
+            projection_rotation={"lon": 14}, projection_parallels=[43, 62],
+            center={"lat": 52, "lon": 14},
+            lataxis_range=[34, 71.5], lonaxis_range=[-25, 47],
+            bgcolor=MAP_BACKGROUND, showland=True, landcolor=NO_DATA,
+            showcountries=True, countrycolor="#ffffff",
+        )
     figure.update_layout(
         autosize=True, margin={"l": 0, "r": 0, "t": 0, "b": 28},
         dragmode="pan",
@@ -261,9 +389,25 @@ def map_server(input, catalog, map_selection, map_preset):
 
     @reactive.calc
     def map_values_for_year():
+        data = dataset()
         code, year = indicator_and_year()
-        frame = dataset().values
+        frame = data.values
+        if data.aggregate_countries:
+            frame = frame.loc[~frame["country"].isin(data.aggregate_countries)]
         return frame.loc[frame["year"].eq(year)].set_index("country")[code].to_dict()
+
+    @reactive.calc
+    def default_scope():
+        data = dataset()
+        non_agg = [c for c in data.countries if c not in data.aggregate_countries]
+        return "world" if any(c not in COUNTRY_MARKERS for c in non_agg) else "europe"
+
+    @reactive.calc
+    def scope_mode():
+        scope_id = control_id("scope")
+        if scope_id in input and input[scope_id]() in {"europe", "world"}:
+            return input[scope_id]()
+        return default_scope()
 
     @render.ui
     def map_filters():
@@ -271,10 +415,16 @@ def map_server(input, catalog, map_selection, map_preset):
         map_preset()
         with reactive.isolate():
             code, year = indicator_and_year()
+            current_scope = scope_mode()
         years = data.years
         select_id = control_id("year")
         range_id = control_id("year_slider")
         return ui.TagList(
+            ui.input_select(
+                control_id("scope"), "Map view",
+                {"europe": "Europe", "world": "World"},
+                selected=current_scope, width="100%",
+            ),
             ui.input_selectize(control_id("indicator"), "Indicator", indicator_options(data), selected=code, width="100%"),
             ui.div(
                 ui.tags.label("Browse available years", for_=range_id, class_="visually-hidden"),
@@ -309,13 +459,19 @@ def map_server(input, catalog, map_selection, map_preset):
         code, year = indicator_and_year()
         field = data.indicators[code]
         values = map_values_for_year()
-        series = data.values.loc[data.values["country"].isin([*COUNTRY_CODES, *COUNTRY_MARKERS]), code]
+        view_scope = scope_mode()
+        active_countries = set(WORLD_CODES) | set(COUNTRY_MARKERS) if view_scope == "world" else {*COUNTRY_CODES, *COUNTRY_MARKERS}
+        series_mask = data.values["country"].isin(active_countries)
+        if data.aggregate_countries:
+            series_mask &= ~data.values["country"].isin(data.aggregate_countries)
+        series = data.values.loc[series_mask, code]
         scale = field.scale or (series.min(), series.max())
-        figure = map_figure(values, field, scale)
+        figure = map_figure(values, field, scale, scope_mode=view_scope)
         source = f"{data.source} ({data.status})"
         if data.source_url:
             source += f". {data.source_url}"
-        title = f"{field.name} in Europe ({year})"
+        region_label = "World" if view_scope == "world" else "Europe"
+        title = f"{field.name} in {region_label} ({year})"
         context = json.dumps({"dataset": input.map_dataset(), "indicator": code, "year": year}).replace("<", "\\u003c")
         payload = figure.to_json().replace("<", "\\u003c")
         image_script = image_export_script(
@@ -384,13 +540,21 @@ def map_server(input, catalog, map_selection, map_preset):
             class_="lab-chart-export",
         )
 
+    def table_countries():
+        data = dataset()
+        values = map_values_for_year()
+        non_agg = [c for c in data.countries if c not in data.aggregate_countries]
+        if any(c not in COUNTRY_MARKERS for c in non_agg):
+            return sorted(set(non_agg) | set(values))
+        return sorted(set(COUNTRY_MARKERS) | set(values))
+
     @render.download_button(filename="lab-map-values.csv", media_type="text/csv", encoding="utf-8-sig")
     def download_map_values():
         data = dataset()
         code, year = indicator_and_year()
         field = data.indicators[code]
         values = map_values_for_year()
-        frame = pd.DataFrame({"country": sorted(set(COUNTRY_MARKERS) | set(values))})
+        frame = pd.DataFrame({"country": table_countries()})
         frame["year"] = year
         frame["value"] = frame["country"].map(values)
         if field.categories:
@@ -411,7 +575,7 @@ def map_server(input, catalog, map_selection, map_preset):
         code, year = indicator_and_year()
         field = data.indicators[code]
         values = map_values_for_year()
-        countries = sorted(set(COUNTRY_MARKERS) | set(values))
+        countries = table_countries()
         entries = []
         for country in countries:
             value = values.get(country)
@@ -446,7 +610,8 @@ def map_server(input, catalog, map_selection, map_preset):
         if (key, code, year) != (selected.get("dataset"), selected.get("indicator"), selected.get("year")):
             return
         country = selected.get("country")
-        if country not in dataset().countries or pd.isna(map_values_for_year().get(country)):
+        data = dataset()
+        if country not in data.countries or country in data.aggregate_countries or pd.isna(map_values_for_year().get(country)):
             return
         destination = {"country": country, "indicator": code, "compare_country": ()}
         map_selection.set((key, destination))
